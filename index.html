@@ -265,6 +265,7 @@ body.loading .dimmable{opacity:.55;}
 .art-card .cap{padding:6px 7px;font-size:10.5px;line-height:1.25;color:var(--text);
   display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:32px;}
 .art-card .uni{font-family:'Space Mono',monospace;font-size:9px;color:var(--muted);padding:0 7px 6px;}
+.art-card .uni.stk{color:var(--muted-2);font-weight:700;padding-bottom:2px;}
 .art-card .tick{position:absolute;top:5px;right:5px;width:20px;height:20px;border-radius:50%;
   background:var(--purple);color:#fff;display:none;align-items:center;justify-content:center;font-size:12px;}
 .art-card.sel .tick{display:flex;}
@@ -1289,6 +1290,7 @@ function articleImage(name){
   return _imgByTitle[(name||'').toLowerCase()]||'';
 }
 
+let STOCK_BY_TITLE={};   // stock HOY por artículo (suma de todos sus colores/talles)
 async function loadSelectorData(){
   try{
     const [im,cat,arts]=await Promise.all([
@@ -1301,6 +1303,7 @@ async function loadSelectorData(){
     CATALOG=prods.map(p=>({codigo:p.codigo,titulo:p.titulo||p.articulo||''}));
     _imgByTitle=null;
     STOCK_PRODUCTS=prods.map(p=>({titulo:(p.titulo||p.articulo||''),color:p.color||'',talle:p.talle||'',stock:+(p.stock||0)}));
+    STOCK_BY_TITLE={}; STOCK_PRODUCTS.forEach(p=>{ STOCK_BY_TITLE[p.titulo]=(STOCK_BY_TITLE[p.titulo]||0)+p.stock; });
     ARTICLES=arts.articulos||[];
   }catch(e){}
 }
@@ -1316,7 +1319,10 @@ function artCard(name,uni,selSet){
     ? `<img class="thumb" src="${esc(img)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumb-ph',textContent:'📦'}))">`
     : `<div class="thumb-ph">📦</div>`;
   return `<div class="art-card${sel}" data-name="${encodeURIComponent(name)}">${thumb}<div class="tick">✓</div>`+
-    `<div class="cap">${esc(name)}</div>${uni!=null?`<div class="uni">${fmt(uni)} u</div>`:''}</div>`;
+    `<div class="cap">${esc(name)}</div>`+
+    // Dos datos distintos, con su nombre: stock de HOY y unidades VENDIDAS en toda la historia.
+    (name in STOCK_BY_TITLE?`<div class="uni stk">📦 ${fmt(STOCK_BY_TITLE[name])} en stock</div>`:'')+
+    (uni!=null?`<div class="uni" title="unidades vendidas desde que hay registro">${fmt(uni)} vendidas (histórico)</div>`:'')+`</div>`;
 }
 
 let _selBuf=new Set();
