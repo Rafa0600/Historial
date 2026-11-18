@@ -133,6 +133,27 @@ body.loading .dimmable{opacity:.55;}
 .bar-row.clickable:hover{background:rgba(255,255,255,.025);}
 .bar-row.clickable:active{background:rgba(255,255,255,.05);}
 .bar-row.sel{background:rgba(64,196,255,.1);}
+.bar-row.clickable{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+.bar-row.pressing{background:rgba(64,196,255,.08);transition:background .45s;}
+.bar-row.dim{opacity:.4;}
+.bar-row.excl{opacity:.32;} .bar-row.excl .bar-name,.bar-row.excl .bar-name-in{text-decoration:line-through;}
+.bar-row.pick{background:rgba(64,196,255,.16);box-shadow:inset 3px 0 0 var(--blue);}
+.bar-row.pick .bar-name::before,.bar-row.pick .bar-name-in::before{content:'✓ ';color:var(--blue);font-weight:800;}
+.bar-row.unpick{opacity:.55;}
+/* barra fija abajo para elegir varios colores */
+.pick-bar{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:150;width:calc(100% - 24px);max-width:616px;
+  background:rgba(22,22,42,.97);backdrop-filter:blur(10px);border:1px solid var(--blue);border-radius:16px;
+  padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:pickUp .25s var(--ease);}
+@keyframes pickUp{from{opacity:0;transform:translate(-50%,16px)}}
+.pick-txt{font-size:12px;color:var(--muted-2);margin-bottom:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.pick-btns{display:flex;gap:6px;}
+.pk{flex:1;padding:10px 8px;border-radius:11px;border:1px solid var(--border-bright);background:var(--surface);color:var(--text);
+  font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.pk:disabled{opacity:.35;cursor:default;}
+.pk.in{background:var(--blue);border-color:var(--blue);color:#001522;}
+.pk.out{border-color:var(--red);color:var(--red);}
+.pk.x{flex:0 0 44px;color:var(--muted-2);}
+body.picking{padding-bottom:130px;}
 .bar-name{flex:0 0 34%;font-size:12px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .bar-track{flex:1;height:20px;background:var(--surface-2);border-radius:5px;overflow:hidden;position:relative;}
 .bar-fill{height:100%;width:0;border-radius:5px;transition:width .5s var(--ease);}
@@ -464,6 +485,16 @@ body.loading .dimmable{opacity:.55;}
   </div>
 </div>
 
+<!-- BARRA para elegir VARIOS colores (aparece al mantener apretado un color) -->
+<div class="pick-bar" id="pickBar" hidden>
+  <div class="pick-txt" id="pickTxt"></div>
+  <div class="pick-btns">
+    <button class="pk in" id="pickIn">✓ Solo estos</button>
+    <button class="pk out" id="pickOut">⊘ Todos menos estos</button>
+    <button class="pk x" id="pickX" title="Cancelar">✕</button>
+  </div>
+</div>
+
 <!-- MODAL SELECTOR DE ARTÍCULOS -->
 <div class="modal" id="selModal">
   <div class="modal-sheet">
@@ -509,7 +540,7 @@ const MAX_CMP = 6;   // hasta cuántos períodos anteriores se pueden comparar
 // off = cuántos períodos para atrás (0 = el actual, -1 = el anterior, ...).
 // cmp = con cuántos períodos anteriores se compara (0 = sin comparar).
 const state = { per:{kind:'days', n:30, off:0}, cmp:0, desde:null, hasta:null,
-  cuenta:'', color:'', metric:'unidades', articulos:[], chartMode:'mes', chartFocus:null, chartYears:null,
+  cuenta:'', colores:[], colorModo:'in', metric:'unidades', articulos:[], chartMode:'mes', chartFocus:null, chartYears:null,
   showStockLine:false, separarArt:false, _lastData:null, _cmp:[] };
 try{ state.showStockLine = localStorage.getItem('showStockLine')==='1'; }catch(e){}
 
@@ -654,7 +685,7 @@ function cachedJSON(url){
 function filtParams(r, extra){
   const q=new URLSearchParams();
   if(r&&r.desde)q.set('desde',r.desde); if(r&&r.hasta)q.set('hasta',r.hasta);
-  if(state.cuenta)q.set('cuenta',state.cuenta); if(state.color)q.set('color',state.color);
+  if(state.cuenta)q.set('cuenta',state.cuenta); colorParam(q);
   if(state.articulos.length)q.set('articulos',state.articulos.join('|'));
   Object.entries(extra||{}).forEach(([k,v])=>q.set(k,v));
   return q;
@@ -713,7 +744,8 @@ function renderBars(el,items,cls,opts={}){
     const pv=prev?(prev[i.k]||0):0, pl=Math.min(100,(pv/max)*100);
     const o=old[i.k]||{w:0,s:0,l:pl};
     now[i.k]={w,s:sw,l:pl};
-    const sel=opts.selKey && i.k===opts.selKey ? ' sel':'';
+    const mk=opts.mark ? opts.mark(i.k) : (opts.selKey && i.k===opts.selKey ? 'sel' : '');
+    const sel=mk?' '+mk:'';
     const clk=opts.onClick ? ' clickable':'';
     const name=esc(i.k);
     const d=prev?deltaInfo(v,pv):null;
@@ -728,7 +760,9 @@ function renderBars(el,items,cls,opts={}){
   }).join('');
   el._w=now;
   settle(el);
-  if(opts.onClick) el.querySelectorAll('.bar-row').forEach(row=>
+  if(opts.onLong) el.querySelectorAll('.bar-row').forEach(row=>{ const k=decodeURIComponent(row.dataset.k);
+    bindPress(row,()=>opts.onClick(k),()=>opts.onLong(k)); });
+  else if(opts.onClick) el.querySelectorAll('.bar-row').forEach(row=>
     row.onclick=()=>opts.onClick(decodeURIComponent(row.dataset.k)));
 }
 const prevMap=(list,key)=>{const m={};(list||[]).forEach(x=>m[x.k]=x[key]||0);return m;};
@@ -748,7 +782,7 @@ function stockPor(dimKey){
   const f=state, m={};
   for(const p of STOCK_PRODUCTS){
     if(f.articulos.length && !f.articulos.includes(p.titulo)) continue;
-    if(dimKey==='talle' && f.color && p.color!==f.color) continue;
+    if(dimKey==='talle' && !colorOk(p.color)) continue;
     const k=p[dimKey]||'—';
     m[k]=(m[k]||0)+(p.stock||0);
   }
@@ -759,7 +793,7 @@ function stockArtTalle(articulo){
   const f=state, m={};
   for(const p of STOCK_PRODUCTS){
     if(p.titulo!==articulo) continue;
-    if(f.color && p.color!==f.color) continue;
+    if(!colorOk(p.color)) continue;
     m[p.talle]=(m[p.talle]||0)+(p.stock||0);
   }
   return m;
@@ -845,7 +879,7 @@ function renderAll(){
 
   animNum($('heroNum'), t[M.total]||0, M.fmt);
   const artSuf=state.articulos.length?` · ${state.articulos.length} artículo${state.articulos.length>1?'s':''}`:'';
-  $('heroLabel').textContent=M.hero+' · '+perLabel(state.per,state.per.off)+artSuf;
+  $('heroLabel').textContent=M.hero+' · '+perLabel(state.per,state.per.off)+artSuf+(state.colores.length?' · '+colorDesc():'');
   const hd=$('heroDelta');
   if(t1){
     const d=deltaInfo(t[M.total],t1[M.total]);
@@ -871,12 +905,7 @@ function renderAll(){
     onClick:(k)=>{ state.articulos = (state.articulos.length===1 && state.articulos[0]===k)?[]:[k];
       renderSelChips(); refresh(); }
   });
-  renderBars($('listColor'),(data.topColor||[]).slice(0,TOPN),'color',{
-    stock: stockPor('color'),
-    prev: d1?prevMap(d1.topColor,key):null,
-    selKey:state.color,
-    onClick:(k)=>{ state.color = (state.color===k)?'':k; syncColorHint(); refresh(); }
-  });
+  renderColors();
 
   // Talles: normal (ordenado por talle) o SEPARADO por artículo (2+ elegidos).
   const canSep = state.articulos.length>=2;
@@ -905,6 +934,77 @@ function renderAll(){
     renderBars($('listTalle'),items,'talle',{ stock: stkTalle, prev: d1?prevMap(d1.topTalle,key):null });
   }
 }
+
+// ── COLORES: tocar = filtrar 1 color · mantener apretado = elegir varios ─────
+// state.colores = colores elegidos · state.colorModo: 'in' (solo esos) | 'out' (todos menos esos).
+function colorOk(c){
+  if(!state.colores.length) return true;
+  return state.colorModo==='out' ? !state.colores.includes(c) : state.colores.includes(c);
+}
+function colorParam(q){
+  if(state.colores.length) q.set(state.colorModo==='out'?'sinColores':'colores', state.colores.join('|'));
+}
+function colorDesc(){
+  const c=state.colores, txt=c.slice(0,3).join(', ')+(c.length>3?` +${c.length-3}`:'');
+  return (state.colorModo==='out'?'sin ':'solo ')+txt;
+}
+// Mantener apretado (~½ s) en celu o compu. Si se mueve (scroll) se cancela.
+function bindPress(row,onTap,onLong){
+  let t=null, sx=0, sy=0, fired=false;
+  const cancel=()=>{ if(t){ clearTimeout(t); t=null; } row.classList.remove('pressing'); };
+  row.addEventListener('pointerdown',e=>{ if(e.button>0) return; fired=false; sx=e.clientX; sy=e.clientY;
+    row.classList.add('pressing');
+    t=setTimeout(()=>{ t=null; fired=true; row.classList.remove('pressing');
+      try{ navigator.vibrate&&navigator.vibrate(18); }catch(_){} onLong(); },480); });
+  row.addEventListener('pointermove',e=>{ if(t && Math.hypot(e.clientX-sx,e.clientY-sy)>10) cancel(); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>row.addEventListener(ev,cancel));
+  row.addEventListener('contextmenu',e=>e.preventDefault());
+  row.addEventListener('click',()=>{ if(fired){ fired=false; return; } onTap(); });
+}
+let _pick=null;   // Set mientras se eligen varios colores (null = modo normal)
+function renderColors(){
+  const data=state._lastData; if(!data) return;
+  const key=METRICS[state.metric].dim, d1=(state._cmp[0]||{}).data;
+  renderBars($('listColor'),(data.topColor||[]).slice(0,TOPN),'color',{
+    stock: stockPor('color'),
+    prev: d1?prevMap(d1.topColor,key):null,
+    mark:k=>{
+      if(_pick) return _pick.has(k)?'pick':'unpick';
+      if(!state.colores.length) return '';
+      const inn=state.colores.includes(k);
+      return state.colorModo==='out' ? (inn?'excl':'') : (inn?'sel':'dim');
+    },
+    onClick:k=>{
+      if(_pick){ if(_pick.has(k)) _pick.delete(k); else _pick.add(k); syncPick(); renderColors(); return; }
+      const solo=state.colorModo==='in' && state.colores.length===1 && state.colores[0]===k;
+      state.colores=solo?[]:[k]; state.colorModo='in'; syncColorHint(); refresh();
+    },
+    onLong:k=>{
+      if(!_pick) _pick=new Set(state.colores);
+      if(_pick.has(k)) _pick.delete(k); else _pick.add(k);
+      syncPick(); renderColors();
+    },
+  });
+}
+function syncPick(){
+  const bar=$('pickBar');
+  document.body.classList.toggle('picking', !!_pick);   // deja lugar abajo para la barra
+  if(!_pick){ bar.hidden=true; return; }
+  bar.hidden=false;
+  const n=_pick.size;
+  $('pickTxt').textContent = n ? `${n} color${n>1?'es':''}: ${[..._pick].slice(0,4).join(', ')}${n>4?'…':''}` : 'Tocá los colores que querés';
+  $('pickIn').disabled=$('pickOut').disabled=!n;
+}
+function applyPick(modo){
+  if(!_pick||!_pick.size) return;
+  state.colores=[..._pick]; state.colorModo=modo; _pick=null;
+  syncPick(); syncColorHint(); refresh();
+}
+function cancelPick(){ _pick=null; syncPick(); renderColors(); }
+$('pickIn').onclick=()=>applyPick('in');
+$('pickOut').onclick=()=>applyPick('out');
+$('pickX').onclick=cancelPick;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && _pick) cancelPick(); });
 
 // ── PANEL COMPARACIÓN: columnas viejo → actual ───────────────────────────────
 function renderCmp(){
@@ -1134,12 +1234,17 @@ document.querySelectorAll('.chart-modes .cm[data-cmode]').forEach(b=>b.onclick=(
 
 function syncColorHint(){
   const tf=$('talleFilter'), ch=$('colorHint');
-  ch.style.display='block'; ch.textContent='tocá un color para filtrar talles'; ch.style.cursor='default';
-  if(state.color){
+  ch.style.display='block';
+  if(state.colores.length){
+    const quitar=()=>{ state.colores=[]; state.colorModo='in'; syncColorHint(); refresh(); };
     tf.style.display='block';
-    tf.innerHTML=`solo ${esc(state.color)} <span class="x">✕ quitar</span>`;
-    tf.onclick=()=>{state.color='';syncColorHint();refresh();};
-  }else tf.style.display='none';
+    tf.innerHTML=`${esc(colorDesc())} <span class="x">✕ quitar</span>`; tf.onclick=quitar;
+    // la misma nota arriba de Top colores, para quitarlo sin bajar
+    ch.innerHTML=`${esc(colorDesc())} <span class="x">✕</span>`; ch.style.cursor='pointer'; ch.onclick=quitar;
+  }else{
+    tf.style.display='none';
+    ch.textContent='tocá = 1 color · mantené apretado = varios'; ch.style.cursor='default'; ch.onclick=null;
+  }
 }
 
 // ── NAVEGACIÓN DE PERÍODO ─────────────────────────────────────────────────────
@@ -1362,7 +1467,7 @@ let _an=null; // {art, dias, rinde, ventas:{talle:n}, stock:{talle:n}, cortes:{t
 async function _anFetchVentas(art, dias){
   const v={};
   const q=new URLSearchParams({desde:daysAgo(dias),hasta:todayISO(),articulos:art,metric:'unidades',limit:'80'});
-  if(state.color) q.set('color',state.color);
+  colorParam(q);
   if(state.cuenta) q.set('cuenta',state.cuenta);
   try{ const d=await (await fetch(WORKER_URL+'/query?'+q)).json();
     (d.topTalle||[]).forEach(t=>{ if(t.k) v[t.k]=(v[t.k]||0)+(t.unidades||0); });
@@ -1418,7 +1523,7 @@ function _anRender(){
 
   $('anBody').innerHTML=`
     <div class="an-head">${thumb}<div><div class="an-h-tit">${esc(art)}</div>
-      <div class="an-h-sub">Ventas de los últimos <b>${dias}</b> días · para cubrir <b>${dias}</b> días${state.color?` · ${esc(state.color)}`:''}</div></div></div>
+      <div class="an-h-sub">Ventas de los últimos <b>${dias}</b> días · para cubrir <b>${dias}</b> días${state.colores.length?` · ${esc(colorDesc())}`:''}</div></div></div>
     <div class="an-cfg">
       <label>Días <input id="anDias" type="number" min="1" value="${dias}"></label>
       <label>Rinde/corte <input id="anRinde" type="number" min="1" value="${rinde}"></label>
