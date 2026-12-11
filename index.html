@@ -179,6 +179,31 @@ body.picking{padding-bottom:130px;}
 .bar-val{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;color:var(--text);min-width:34px;text-align:right;}
 .bar-stock{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);min-width:40px;text-align:right;white-space:nowrap;}
 .bar-stock b{color:var(--muted-2);font-weight:700;}
+.bar-cam{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--orange);min-width:50px;text-align:right;white-space:nowrap;}
+@media(max-width:600px){ .bar-cam{min-width:44px;font-size:9.5px;} }
+/* panel EN CAMINO */
+.cam-sub{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);}
+.cam-total{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted-2);white-space:nowrap;}
+.cam-total b{color:var(--orange);font-size:14px;}
+.cam-row{padding:8px 6px;border-bottom:1px solid var(--border);cursor:pointer;border-radius:8px;transition:background .15s;}
+.cam-row:hover{background:rgba(255,255,255,.025);}
+.cam-row.open{background:rgba(255,170,68,.06);}
+.cam-top{display:flex;align-items:center;gap:8px;}
+.cam-n{font-family:'Space Mono',monospace;font-weight:700;color:var(--orange);font-size:13px;flex:0 0 auto;}
+.cam-a{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cam-u{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;flex:0 0 auto;}
+.cam-f{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:2px;display:flex;gap:4px;}
+.cam-chev{margin-left:auto;}
+.cam-warn{color:var(--orange);}
+.cam-det{margin-top:7px;padding-top:6px;border-top:1px dashed var(--border-bright);display:flex;flex-direction:column;gap:5px;}
+.cam-al{display:flex;flex-direction:column;font-size:11.5px;color:var(--muted-2);}
+.cam-al b{color:var(--text);}
+.cam-tl{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);}
+.cam-mas{width:100%;margin-top:8px;background:none;border:1px solid var(--border-bright);color:var(--muted-2);border-radius:20px;padding:6px;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;}
+.cam-viejos{margin-top:10px;font-size:11px;line-height:1.5;color:var(--muted);background:rgba(255,170,68,.06);border:1px solid rgba(255,170,68,.2);border-radius:10px;padding:8px 10px;}
+.art-card .uni.cam{color:var(--orange);font-weight:700;padding-bottom:2px;}
+.an-cam{color:var(--orange)!important;font-weight:700;}
+.an-tile.cam .an-tile-v{color:var(--orange);}
 /* nombre dentro de la barra (solo se usa en celular) */
 .bar-name-in{display:none;}
 @media(max-width:600px){
@@ -244,7 +269,8 @@ body.picking{padding-bottom:130px;}
 .an-cfg{display:flex;gap:16px;flex-wrap:wrap;align-items:center;background:var(--surface-2);border-radius:11px;padding:11px 13px;margin-bottom:12px;font-size:13px;color:var(--muted-2);}
 .an-cfg label{display:flex;align-items:center;gap:7px;}
 .an-cfg input{width:66px;background:var(--surface);border:1px solid var(--border-bright);border-radius:8px;color:var(--text);font-size:15px;font-weight:800;padding:6px 8px;text-align:center;font-family:'Space Mono',monospace;}
-.an-tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+.an-tiles{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:14px;}
+@media(max-width:600px){ .an-tile{padding:9px 2px!important;} .an-tile-v{font-size:14px!important;} .an-tile-l{font-size:9px!important;} }
 .an-tile{background:var(--surface-2);border-radius:11px;padding:10px 6px;text-align:center;}
 .an-tile-v{font-family:'Space Mono',monospace;font-size:19px;font-weight:800;color:var(--text);}
 .an-tile-l{font-size:10px;color:var(--muted);margin-top:3px;}
@@ -429,6 +455,12 @@ body.picking{padding-bottom:130px;}
       <div class="hm"><div class="hm-v" id="mValor">—</div><div class="hm-l">valor ARS</div><div class="hm-d" id="dV"></div></div>
       <div class="hm"><div class="hm-v" id="mProm">—</div><div class="hm-l">ganan. ARS</div><div class="hm-d" id="dG"></div></div>
     </div>
+  </div>
+
+  <div class="panel cam-panel" id="camPanel" style="display:none">
+    <div class="panel-head"><div class="panel-title" style="color:var(--orange)">🚚 En camino <span class="cam-sub">(en el taller)</span></div>
+      <div class="cam-total" id="camTotal"></div></div>
+    <div id="camList"></div>
   </div>
 
   <div class="panel dimmable" id="cmpPanel" style="display:none">
@@ -732,6 +764,8 @@ function renderBars(el,items,cls,opts={}){
   // La línea de stock solo si está encendida y la métrica es "unidades" (vendido vs stock).
   const showLine = showStock && state.metric==='unidades' && state.showStockLine;
   const prev=opts.prev||null;
+  // Columna "🚚 en camino": solo si alguna fila de esta lista tiene algo en el taller.
+  const showCam=!!opts.camino && items.some(i=>(opts.camino[i.k]||0)>0);
   // Escala común: llega hasta el mayor entre vendido, anterior y stock, para poder comparar.
   let max=Math.max(0,...items.map(i=>i[key]||0));
   if(prev) max=Math.max(max,...items.map(i=>prev[i.k]||0));
@@ -751,12 +785,14 @@ function renderBars(el,items,cls,opts={}){
     const d=prev?deltaInfo(v,pv):null;
     const deltaHtml=prev?`<div class="bar-delta ${d?d.cls:''}" title="antes: ${esc(M.fmt(pv))}">${d?d.txt:''}</div>`:'';
     const stkHtml=showStock?`<div class="bar-stock" title="stock">📦 <b>${fmt(st)}</b></div>`:'';
+    const cm=showCam?(opts.camino[i.k]||0):0;
+    const camHtml=showCam?`<div class="bar-cam" title="en camino (cortes en el taller)">${cm?'🚚 +'+fmt(cm):''}</div>`:'';
     const stockLine=showLine?`<div class="bar-stockline${v>st?' over':''}" data-w="${sw}" style="width:${o.s}%" title="stock: ${fmt(st)}"></div>`:'';
     const prevTick=(prev&&pv>0)?`<div class="bar-prev" data-l="${pl}" style="left:${o.l}%" title="${esc(cmpName())}: ${esc(M.fmt(pv))}"></div>`:'';
     return `<div class="bar-row${clk}${sel}" data-k="${encodeURIComponent(i.k)}">
       <div class="bar-name" title="${name}">${name}</div>
       <div class="bar-track"><div class="bar-fill" data-w="${w}" style="width:${o.w}%"></div>${stockLine}${prevTick}<span class="bar-name-in">${name}</span></div>
-      <div class="bar-val">${M.fmt(v)}</div>${deltaHtml}${stkHtml}</div>`;
+      <div class="bar-val">${M.fmt(v)}</div>${deltaHtml}${stkHtml}${camHtml}</div>`;
   }).join('');
   el._w=now;
   settle(el);
@@ -799,6 +835,82 @@ function stockArtTalle(articulo){
   return m;
 }
 
+// ── EN CAMINO: cortes de la hoja "ingresos" sin fecha en "Llego" (están en el taller) ──
+// Los sube el mismo botón de stock (cargar_inventario.py). Un corte sin "Llego" de hace
+// más de ENCAMINO_DIAS no se cuenta (seguro llegó y faltó poner la fecha): se avisa aparte.
+const ENCAMINO_DIAS = 60;
+let EN_CAMINO=[], EN_CAMINO_VIEJOS=[];   // [{sku,titulo,color,talle,corte,fecha,u}]
+function caminoFiltrado(src){
+  const f=state;
+  return src.filter(r=>(!f.articulos.length || f.articulos.includes(r.titulo)) && colorOk(r.color));
+}
+function caminoPor(dimKey){
+  const f=state, m={};
+  for(const r of EN_CAMINO){
+    if(f.articulos.length && !f.articulos.includes(r.titulo)) continue;
+    if(dimKey==='talle' && !colorOk(r.color)) continue;
+    const k=r[dimKey]||'—'; m[k]=(m[k]||0)+r.u;
+  }
+  return m;
+}
+function caminoArtTalle(articulo){
+  const m={};
+  for(const r of EN_CAMINO){
+    if(r.titulo!==articulo || !colorOk(r.color)) continue;
+    m[r.talle]=(m[r.talle]||0)+r.u;
+  }
+  return m;
+}
+let CAMINO_BY_TITLE={};
+async function loadEnCamino(){
+  try{
+    const d=await fetch(WORKER_URL+'/encamino').then(r=>r.json());
+    const lim=addDays(todayISO(),-ENCAMINO_DIAS), rows=(d.rows||[]).map(r=>({...r,u:+r.u||0}));
+    EN_CAMINO=rows.filter(r=>r.fecha>=lim); EN_CAMINO_VIEJOS=rows.filter(r=>r.fecha<lim);
+    CAMINO_BY_TITLE={}; EN_CAMINO.forEach(r=>{ CAMINO_BY_TITLE[r.titulo]=(CAMINO_BY_TITLE[r.titulo]||0)+r.u; });
+  }catch(e){ EN_CAMINO=[]; EN_CAMINO_VIEJOS=[]; }
+}
+const diasDesde=f=>Math.max(0,daysBetween(f,todayISO())-1);
+const haceTxt=n=>n===0?'hoy':n===1?'ayer':`hace ${n} días`;
+let _camAbierto=new Set(), _camTodos=false;
+// Panel "🚚 En camino": cortes en el taller (respeta artículos y colores elegidos).
+function renderCamino(){
+  const pnl=$('camPanel');
+  const rows=caminoFiltrado(EN_CAMINO), viejos=caminoFiltrado(EN_CAMINO_VIEJOS);
+  if(!rows.length && !viejos.length){ pnl.style.display='none'; return; }
+  pnl.style.display='';
+  const cortes={};
+  rows.forEach(r=>{ const c=cortes[r.corte]=cortes[r.corte]||{corte:r.corte,fecha:r.fecha,u:0,arts:{}};
+    if(r.fecha<c.fecha) c.fecha=r.fecha; c.u+=r.u;
+    const a=c.arts[r.titulo+'|'+r.color]=c.arts[r.titulo+'|'+r.color]||{titulo:r.titulo,color:r.color,u:0,talles:{}};
+    a.u+=r.u; a.talles[r.talle]=(a.talles[r.talle]||0)+r.u; });
+  const lista=Object.values(cortes).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.corte.localeCompare(a.corte,undefined,{numeric:true}));
+  const total=lista.reduce((s,c)=>s+c.u,0);
+  $('camTotal').innerHTML=rows.length?`<b>${fmt(total)}</b> u · ${lista.length} corte${lista.length>1?'s':''}`:'';
+  const MAXV=6, ver=_camTodos?lista:lista.slice(0,MAXV);
+  let html=ver.map(c=>{
+    const arts=Object.values(c.arts).sort((a,b)=>b.u-a.u), n=diasDesde(c.fecha), open=_camAbierto.has(c.corte);
+    const nombres=[...new Set(arts.map(a=>a.titulo))];
+    const det=open?`<div class="cam-det">`+arts.map(a=>`<div class="cam-al"><span>${esc(a.titulo)}${a.color?` · <b>${esc(a.color)}</b>`:''}</span>`+
+      `<span class="cam-tl">${Object.entries(a.talles).sort((x,y)=>talleOrder(x[0])-talleOrder(y[0])).map(([t,u])=>`${esc(t)} <b>${fmt(u)}</b>`).join(' · ')}</span></div>`).join('')+`</div>`:'';
+    return `<div class="cam-row${open?' open':''}" data-c="${esc(c.corte)}">
+      <div class="cam-top"><span class="cam-n">#${esc(c.corte)}</span>
+        <span class="cam-a">${esc(nombres.slice(0,2).join(', '))}${nombres.length>2?` +${nombres.length-2}`:''}</span>
+        <span class="cam-u">${fmt(c.u)} u</span></div>
+      <div class="cam-f">${haceTxt(n)} · ${fmtDia(c.fecha)}${n>21?' <span class="cam-warn">· ¿demora?</span>':''}<span class="cam-chev">${open?'▴':'▾'}</span></div>${det}</div>`;
+  }).join('');
+  if(lista.length>MAXV) html+=`<button class="cam-mas" id="camMas">${_camTodos?'ver menos':`ver los ${lista.length} cortes`}</button>`;
+  if(viejos.length){
+    const cv=[...new Set(viejos.map(r=>r.corte))], uv=viejos.reduce((s,r)=>s+r.u,0);
+    html+=`<div class="cam-viejos">⚠ ${cv.length} corte${cv.length>1?'s':''} sin "Llegó" de hace más de ${ENCAMINO_DIAS} días `+
+      `(${cv.slice(0,6).map(c=>'#'+esc(c)).join(', ')}${cv.length>6?'…':''} · ${fmt(uv)} u) — <b>no se cuentan</b>. Si ya llegaron, poné la fecha en la columna G de "ingresos".</div>`;
+  }
+  $('camList').innerHTML=html;
+  $('camList').querySelectorAll('.cam-row').forEach(r=>r.onclick=()=>{
+    const c=r.dataset.c; _camAbierto.has(c)?_camAbierto.delete(c):_camAbierto.add(c); renderCamino(); });
+  const mas=$('camMas'); if(mas) mas.onclick=()=>{ _camTodos=!_camTodos; renderCamino(); };
+}
+
 // ── SEPARAR POR ARTÍCULO (talles de cada artículo elegido) ───────────────────
 function renderPorArticulo(el, rows, prevRows){
   const M=METRICS[state.metric], key=M.dim;
@@ -813,9 +925,10 @@ function renderPorArticulo(el, rows, prevRows){
   el.innerHTML='';
   arts.forEach(art=>{
     const stk=stockArtTalle(art);          // {talle: stock} para el color actual
+    const cam=caminoArtTalle(art);         // {talle: en camino}
     const soldT=sold[art]||{};
-    // Todos los talles: los que vendieron + los que tienen stock (aunque hayan vendido 0).
-    const tallesSet=new Set([...Object.keys(soldT), ...Object.keys(stk)]);
+    // Todos los talles: los que vendieron + los que tienen stock o vienen en camino (aunque hayan vendido 0).
+    const tallesSet=new Set([...Object.keys(soldT), ...Object.keys(stk), ...Object.keys(cam)]);
     const talles=[...tallesSet].filter(t=>t && t!=='—').sort((a,b)=>talleOrder(a)-talleOrder(b))
       .map(t=>{const r=soldT[t]||{}; return {k:t, unidades:r.unidades||0, valor:r.valor||0,
         gananciaArs:r.gananciaArs||0, gananciaUsd:r.gananciaUsd||0};});
@@ -833,7 +946,7 @@ function renderPorArticulo(el, rows, prevRows){
       `<span class="art-sec-total">${M.fmt(total)}${d?`<span class="art-sec-d ${d.cls}">${d.txt}</span>`:''}</span></div>`+
       `<div class="art-sec-bars p-talle"></div>`;
     el.appendChild(sec);
-    renderBars(sec.querySelector('.art-sec-bars'), talles, 'talle', { stock: stk, prev: pa });
+    renderBars(sec.querySelector('.art-sec-bars'), talles, 'talle', { stock: stk, camino: cam, prev: pa });
   });
   if(!el.innerHTML) el.innerHTML='<div class="empty">sin datos en el período</div>';
 }
@@ -897,9 +1010,10 @@ function renderAll(){
   });
 
   renderCmp();
+  renderCamino();
 
   renderBars($('listSku'),(data.topSku||[]).slice(0,TOPN),'sku',{
-    stock: stockPor('titulo'),
+    stock: stockPor('titulo'), camino: caminoPor('titulo'),
     prev: d1?prevMap(d1.topSku,key):null,
     selKey: state.articulos.length===1 ? state.articulos[0] : null,
     onClick:(k)=>{ state.articulos = (state.articulos.length===1 && state.articulos[0]===k)?[]:[k];
@@ -921,17 +1035,17 @@ function renderAll(){
       .then(([rows,prev])=>{ if(my===_seq) renderPorArticulo($('listTalle'),rows,prev); });
   }else{
     $('talleTitle').textContent='Top talles';
-    const stkTalle=stockPor('talle');
+    const stkTalle=stockPor('talle'), camTalle=caminoPor('talle');
     let items=(data.topTalle||[]).slice();
-    // Con artículo(s) elegido(s): mostrar TODOS los talles (incluye los que tienen stock y vendieron 0).
+    // Con artículo(s) elegido(s): mostrar TODOS los talles (incluye los que tienen stock o vienen en camino y vendieron 0).
     if(state.articulos.length){
       const soldMap={}; items.forEach(x=>soldMap[x.k]=x);
-      const all=new Set([...Object.keys(soldMap), ...Object.keys(stkTalle)]);
+      const all=new Set([...Object.keys(soldMap), ...Object.keys(stkTalle), ...Object.keys(camTalle)]);
       items=[...all].filter(x=>x&&x!=='—')
         .map(x=>soldMap[x]||{k:x,unidades:0,valor:0,gananciaArs:0,gananciaUsd:0});
     }
     items.sort((a,b)=>talleOrder(a.k)-talleOrder(b.k));
-    renderBars($('listTalle'),items,'talle',{ stock: stkTalle, prev: d1?prevMap(d1.topTalle,key):null });
+    renderBars($('listTalle'),items,'talle',{ stock: stkTalle, camino: camTalle, prev: d1?prevMap(d1.topTalle,key):null });
   }
 }
 
@@ -966,7 +1080,7 @@ function renderColors(){
   const data=state._lastData; if(!data) return;
   const key=METRICS[state.metric].dim, d1=(state._cmp[0]||{}).data;
   renderBars($('listColor'),(data.topColor||[]).slice(0,TOPN),'color',{
-    stock: stockPor('color'),
+    stock: stockPor('color'), camino: caminoPor('color'),
     prev: d1?prevMap(d1.topColor,key):null,
     mark:k=>{
       if(_pick) return _pick.has(k)?'pick':'unpick';
@@ -1427,6 +1541,7 @@ function artCard(name,uni,selSet){
     `<div class="cap">${esc(name)}</div>`+
     // Dos datos distintos, con su nombre: stock de HOY y unidades VENDIDAS en toda la historia.
     (name in STOCK_BY_TITLE?`<div class="uni stk">📦 ${fmt(STOCK_BY_TITLE[name])} en stock</div>`:'')+
+    (CAMINO_BY_TITLE[name]?`<div class="uni cam">🚚 +${fmt(CAMINO_BY_TITLE[name])} en camino</div>`:'')+
     (uni!=null?`<div class="uni" title="unidades vendidas desde que hay registro">${fmt(uni)} vendidas (histórico)</div>`:'')+`</div>`;
 }
 
@@ -1477,9 +1592,9 @@ async function _anFetchVentas(art, dias){
 
 // Cortes recomendados por talle: para cubrir N días necesito ~lo vendido en N días.
 function _anRecomendacion(){
-  const {ventas,stock,rinde}=_an, rec={};
-  [...new Set([...Object.keys(ventas),...Object.keys(stock)])].forEach(t=>{
-    const falt=Math.max(0,(ventas[t]||0)-(stock[t]||0));
+  const {ventas,stock,camino,rinde}=_an, rec={};
+  [...new Set([...Object.keys(ventas),...Object.keys(stock),...Object.keys(camino)])].forEach(t=>{
+    const falt=Math.max(0,(ventas[t]||0)-(stock[t]||0)-(camino[t]||0));
     rec[t]=Math.ceil(falt/rinde);
   });
   return rec;
@@ -1488,7 +1603,7 @@ function _anRecomendacion(){
 async function openAnalisis(){
   if(state.articulos.length!==1) return;
   const cfg=anCfg();
-  _an={ art:state.articulos[0], dias:cfg.dias||30, rinde:cfg.rinde||100, ventas:{}, stock:{}, cortes:{} };
+  _an={ art:state.articulos[0], dias:cfg.dias||30, rinde:cfg.rinde||100, ventas:{}, stock:{}, camino:{}, cortes:{} };
   $('anBody').innerHTML='<div class="empty">cargando…</div>';
   $('analisisModal').classList.add('open');
   await _anReload();
@@ -1498,23 +1613,24 @@ async function openAnalisis(){
 async function _anReload(){
   _an.ventas = await _anFetchVentas(_an.art, _an.dias);
   _an.stock  = stockPor('talle');
+  _an.camino = caminoPor('talle');
   _an.cortes = _anRecomendacion();
   _anRender();
 }
 
 function _anRender(){
-  const {art,dias,rinde,ventas,stock,cortes}=_an;
+  const {art,dias,rinde,ventas,stock,camino,cortes}=_an;
   const img=articleImage(art);
   const thumb = img
     ? `<img class="an-img" src="${esc(img)}" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'an-ph',textContent:'📦'}))">`
     : `<div class="an-ph">📦</div>`;
-  const talles=[...new Set([...Object.keys(ventas),...Object.keys(stock)])].filter(t=>t&&t!=='—').sort((a,b)=>talleOrder(a)-talleOrder(b));
+  const talles=[...new Set([...Object.keys(ventas),...Object.keys(stock),...Object.keys(camino)])].filter(t=>t&&t!=='—').sort((a,b)=>talleOrder(a)-talleOrder(b));
 
-  let tVend=0,tStock=0,tCortes=0,tFinal=0;
+  let tVend=0,tStock=0,tCam=0,tCortes=0,tFinal=0;
   const rows=talles.map(t=>{
-    const v=ventas[t]||0, s=stock[t]||0, c=cortes[t]||0, fin=s+c*rinde;
-    tVend+=v; tStock+=s; tCortes+=c; tFinal+=fin;
-    return `<tr><td>${esc(t)}</td><td>${fmt(v)}</td><td>${fmt(s)}</td>`+
+    const v=ventas[t]||0, s=stock[t]||0, w=camino[t]||0, c=cortes[t]||0, fin=s+w+c*rinde;
+    tVend+=v; tStock+=s; tCam+=w; tCortes+=c; tFinal+=fin;
+    return `<tr><td>${esc(t)}</td><td>${fmt(v)}</td><td>${fmt(s)}</td><td class="an-cam">${w?'+'+fmt(w):'—'}</td>`+
       `<td class="an-ed"><button class="an-mm" data-t="${esc(t)}" data-d="-1">−</button>`+
       `<span class="an-c${c?'':' zero'}">${c}</span>`+
       `<button class="an-mm" data-t="${esc(t)}" data-d="1">+</button></td>`+
@@ -1531,14 +1647,15 @@ function _anRender(){
     <div class="an-tiles">
       <div class="an-tile"><div class="an-tile-v">${fmt(tVend)}</div><div class="an-tile-l">vendido ${dias}d</div></div>
       <div class="an-tile"><div class="an-tile-v">${fmt(tStock)}</div><div class="an-tile-l">stock hoy</div></div>
+      <div class="an-tile cam"><div class="an-tile-v">${tCam?'+'+fmt(tCam):'0'}</div><div class="an-tile-l">🚚 en camino</div></div>
       <div class="an-tile hl"><div class="an-tile-v">${fmt(tCortes)}</div><div class="an-tile-l">cortes</div></div>
       <div class="an-tile"><div class="an-tile-v">${fmt(tFinal)}</div><div class="an-tile-l">quedás con</div></div>
     </div>
     <table class="an-table">
-      <thead><tr><th>Talle</th><th>Vend.</th><th>Stock</th><th>Cortes</th><th>Quedás</th></tr></thead>
-      <tbody>${rows||'<tr><td colspan="5" class="empty">sin talles</td></tr>'}</tbody>
+      <thead><tr><th>Talle</th><th>Vend.</th><th>Stock</th><th>Camino</th><th>Cortes</th><th>Quedás</th></tr></thead>
+      <tbody>${rows||'<tr><td colspan="6" class="empty">sin talles</td></tr>'}</tbody>
     </table>
-    <div class="an-note">Recomendación: para cubrir ${dias} días necesitás ~lo vendido en ${dias} días. Ajustá los cortes con − / + (0 = salteás ese talle). "Quedás" = stock + cortes × rinde.</div>`;
+    <div class="an-note">Recomendación: para cubrir ${dias} días necesitás ~lo vendido en ${dias} días, descontando lo que ya tenés y lo que viene en camino. Ajustá los cortes con − / + (0 = salteás ese talle). "Quedás" = stock + en camino (cortes en el taller) + cortes × rinde.</div>`;
 
   $('anDias').onchange=e=>{ _an.dias=Math.max(1,parseInt(e.target.value,10)||30); anSaveCfg({dias:_an.dias,rinde:_an.rinde}); $('anBody').innerHTML='<div class="empty">cargando…</div>'; _anReload(); };
   $('anRinde').onchange=e=>{ _an.rinde=Math.max(1,parseInt(e.target.value,10)||100); anSaveCfg({dias:_an.dias,rinde:_an.rinde}); _an.cortes=_anRecomendacion(); _anRender(); };
@@ -1586,7 +1703,7 @@ async function init(){
     if(m.cuentas&&m.cuentas.length&&m.cuentas.join()!==CUENTAS.join()){ RAW_CUENTAS=m.cuentas; buildAccChips(m.cuentas); }
   }).catch(()=>{ $('metaLine').textContent='error de conexión'; });
   // Cuando llega el stock/fotos se vuelve a dibujar con lo que ya hay (sin volver a pedir ventas).
-  loadSelectorData().then(()=>{ renderSelChips(); renderAll(); });
+  Promise.all([loadSelectorData(), loadEnCamino()]).then(()=>{ renderSelChips(); renderAll(); });
 }
 init();
 </script>
