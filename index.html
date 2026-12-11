@@ -180,7 +180,10 @@ body.picking{padding-bottom:130px;}
 .bar-stock{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);min-width:40px;text-align:right;white-space:nowrap;}
 .bar-stock b{color:var(--muted-2);font-weight:700;}
 .bar-cam{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;color:var(--orange);min-width:50px;text-align:right;white-space:nowrap;}
-@media(max-width:600px){ .bar-cam{min-width:44px;font-size:9.5px;} }
+.bar-cam.zero{color:var(--muted);opacity:.45;font-weight:400;}
+.bar-tot{flex:0 0 auto;font-family:'Space Mono',monospace;font-size:10px;color:var(--green);min-width:48px;text-align:right;white-space:nowrap;}
+.bar-tot b{font-weight:800;}
+@media(max-width:600px){ .bar-cam{min-width:44px;font-size:9.5px;} .bar-tot{min-width:42px;font-size:9.5px;} }
 /* panel EN CAMINO */
 .cam-sub{font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted);}
 .cam-total{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted-2);white-space:nowrap;}
@@ -202,6 +205,7 @@ body.picking{padding-bottom:130px;}
 .cam-mas{width:100%;margin-top:8px;background:none;border:1px solid var(--border-bright);color:var(--muted-2);border-radius:20px;padding:6px;font-family:'Space Mono',monospace;font-size:11px;cursor:pointer;}
 .cam-viejos{margin-top:10px;font-size:11px;line-height:1.5;color:var(--muted);background:rgba(255,170,68,.06);border:1px solid rgba(255,170,68,.2);border-radius:10px;padding:8px 10px;}
 .art-card .uni.cam{color:var(--orange);font-weight:700;padding-bottom:2px;}
+.art-card .uni.tot{color:var(--green);font-weight:700;padding-bottom:2px;}
 .an-cam{color:var(--orange)!important;font-weight:700;}
 .an-tile.cam .an-tile-v{color:var(--orange);}
 /* nombre dentro de la barra (solo se usa en celular) */
@@ -439,7 +443,9 @@ body.picking{padding-bottom:130px;}
       <button class="chip met" data-metric="gananciaArs">Ganancia $</button>
       <button class="chip met" data-metric="gananciaUsd">Ganan. USD</button>
     </div>
-    <div class="chips"><button class="chip" id="stockLineToggle" title="Muestra una línea fina de stock en cada barra (solo en Unidades)">📦 Stock en barras</button></div>
+    <div class="chips"><button class="chip" id="stockLineToggle" title="Muestra una línea fina de stock en cada barra (solo en Unidades)">📦 Stock en barras</button>
+      <button class="chip" id="camToggle" title="Columna con lo que está en camino (cortes en el taller), al lado del stock">🚚 En camino</button>
+      <button class="chip" id="totToggle" title="Columna con el total: stock + en camino">Σ Total</button></div>
   </div>
 
   <button class="sel-open" id="selOpen">＋ Analizar artículos puntuales</button>
@@ -575,6 +581,9 @@ const state = { per:{kind:'days', n:30, off:0}, cmp:0, desde:null, hasta:null,
   cuenta:'', colores:[], colorModo:'in', metric:'unidades', articulos:[], chartMode:'mes', chartFocus:null, chartYears:null,
   showStockLine:false, separarArt:false, _lastData:null, _cmp:[] };
 try{ state.showStockLine = localStorage.getItem('showStockLine')==='1'; }catch(e){}
+// Columnas al lado del 📦: 🚚 en camino (prendida por defecto) y Σ total = stock + camino (apagada).
+state.showCamino=true; state.showTotal=false;
+try{ state.showCamino = localStorage.getItem('showCamino')!=='0'; state.showTotal = localStorage.getItem('showTotal')==='1'; }catch(e){}
 
 // Métricas disponibles. total/dim = nombre del campo en la respuesta; fmt = cómo se muestra.
 const fmt=n=>Math.round(n).toLocaleString('es-AR');
@@ -764,8 +773,10 @@ function renderBars(el,items,cls,opts={}){
   // La línea de stock solo si está encendida y la métrica es "unidades" (vendido vs stock).
   const showLine = showStock && state.metric==='unidades' && state.showStockLine;
   const prev=opts.prev||null;
-  // Columna "🚚 en camino": solo si alguna fila de esta lista tiene algo en el taller.
-  const showCam=!!opts.camino && items.some(i=>(opts.camino[i.k]||0)>0);
+  // Columnas "🚚 en camino" y "Σ total" (stock + camino): según los ajustes; solo donde hay stock.
+  const camMap=opts.camino||{};
+  const showCam=showStock && !!opts.camino && state.showCamino;
+  const showTot=showStock && !!opts.camino && state.showTotal;
   // Escala común: llega hasta el mayor entre vendido, anterior y stock, para poder comparar.
   let max=Math.max(0,...items.map(i=>i[key]||0));
   if(prev) max=Math.max(max,...items.map(i=>prev[i.k]||0));
@@ -785,14 +796,15 @@ function renderBars(el,items,cls,opts={}){
     const d=prev?deltaInfo(v,pv):null;
     const deltaHtml=prev?`<div class="bar-delta ${d?d.cls:''}" title="antes: ${esc(M.fmt(pv))}">${d?d.txt:''}</div>`:'';
     const stkHtml=showStock?`<div class="bar-stock" title="stock">📦 <b>${fmt(st)}</b></div>`:'';
-    const cm=showCam?(opts.camino[i.k]||0):0;
-    const camHtml=showCam?`<div class="bar-cam" title="en camino (cortes en el taller)">${cm?'🚚 +'+fmt(cm):''}</div>`:'';
+    const cm=camMap[i.k]||0;
+    const camHtml=showCam?`<div class="bar-cam${cm?'':' zero'}" title="en camino (cortes en el taller)">🚚 ${cm?'+'+fmt(cm):'·'}</div>`:'';
+    const totHtml=showTot?`<div class="bar-tot" title="stock + en camino">Σ <b>${fmt(st+cm)}</b></div>`:'';
     const stockLine=showLine?`<div class="bar-stockline${v>st?' over':''}" data-w="${sw}" style="width:${o.s}%" title="stock: ${fmt(st)}"></div>`:'';
     const prevTick=(prev&&pv>0)?`<div class="bar-prev" data-l="${pl}" style="left:${o.l}%" title="${esc(cmpName())}: ${esc(M.fmt(pv))}"></div>`:'';
     return `<div class="bar-row${clk}${sel}" data-k="${encodeURIComponent(i.k)}">
       <div class="bar-name" title="${name}">${name}</div>
       <div class="bar-track"><div class="bar-fill" data-w="${w}" style="width:${o.w}%"></div>${stockLine}${prevTick}<span class="bar-name-in">${name}</span></div>
-      <div class="bar-val">${M.fmt(v)}</div>${deltaHtml}${stkHtml}${camHtml}</div>`;
+      <div class="bar-val">${M.fmt(v)}</div>${deltaHtml}${stkHtml}${camHtml}${totHtml}</div>`;
   }).join('');
   el._w=now;
   settle(el);
@@ -1454,6 +1466,14 @@ $('stockLineToggle').onclick=()=>{
   renderAll();
 };
 
+// ── TOGGLES columnas 🚚 en camino / Σ total ──
+function syncColToggles(){ $('camToggle').classList.toggle('active',state.showCamino); $('totToggle').classList.toggle('active',state.showTotal); }
+syncColToggles();
+$('camToggle').onclick=()=>{ state.showCamino=!state.showCamino;
+  try{localStorage.setItem('showCamino',state.showCamino?'1':'0');}catch(e){} syncColToggles(); renderAll(); };
+$('totToggle').onclick=()=>{ state.showTotal=!state.showTotal;
+  try{localStorage.setItem('showTotal',state.showTotal?'1':'0');}catch(e){} syncColToggles(); renderAll(); };
+
 // ── TOGGLE separar talles por artículo ──
 $('sepArt').onclick=()=>{ state.separarArt=!state.separarArt; renderAll(); };
 
@@ -1541,7 +1561,8 @@ function artCard(name,uni,selSet){
     `<div class="cap">${esc(name)}</div>`+
     // Dos datos distintos, con su nombre: stock de HOY y unidades VENDIDAS en toda la historia.
     (name in STOCK_BY_TITLE?`<div class="uni stk">📦 ${fmt(STOCK_BY_TITLE[name])} en stock</div>`:'')+
-    (CAMINO_BY_TITLE[name]?`<div class="uni cam">🚚 +${fmt(CAMINO_BY_TITLE[name])} en camino</div>`:'')+
+    (state.showCamino&&CAMINO_BY_TITLE[name]?`<div class="uni cam">🚚 +${fmt(CAMINO_BY_TITLE[name])} en camino</div>`:'')+
+    (state.showTotal&&CAMINO_BY_TITLE[name]?`<div class="uni tot">Σ ${fmt((STOCK_BY_TITLE[name]||0)+CAMINO_BY_TITLE[name])} total</div>`:'')+
     (uni!=null?`<div class="uni" title="unidades vendidas desde que hay registro">${fmt(uni)} vendidas (histórico)</div>`:'')+`</div>`;
 }
 
