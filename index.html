@@ -1140,7 +1140,12 @@ function renderPorArticulo(el, rows, prevRows){
 
 // ── CARGA + RENDER ───────────────────────────────────────────────────────────
 let _seq=0, _pfT=null;
+let _lastArtKey=null;
 async function refresh(){
+  // Si cambió el/los artículo/s elegidos, se borra el filtro de color (si no, los totales engañan: serían solo de ese color).
+  const artKey=[...state.articulos].sort().join('|');
+  if(_lastArtKey!==null && artKey!==_lastArtKey && state.colores.length){ state.colores=[]; state.colorModo='in'; syncColorHint(); }
+  _lastArtKey=artKey;
   const my=++_seq;
   const r=rangeOf(state.per,state.per.off);
   state.desde=r.desde; state.hasta=r.hasta;
