@@ -254,6 +254,41 @@ body.picking{padding-bottom:130px;}
   border-radius:12px;color:#e0b3ff;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .sel-open:active{background:rgba(208,112,255,.16);}
 .sel-chips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 8px;}
+.ct-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;flex-wrap:wrap;
+  padding:11px;margin:4px 0 6px;background:rgba(255,170,68,.08);border:1px dashed var(--orange);
+  border-radius:12px;color:#ffc98a;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
+.ct-open:active{background:rgba(255,170,68,.16);}
+.ct-open-sub{font-weight:400;color:var(--muted-2);font-size:12px;}
+.ct-sheet{max-width:720px;}
+.ct-sw{position:relative;}
+.ct-sw .sel-search:focus{border-color:var(--orange);}
+.ct-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;}
+.ct-filt{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.ct-filt .chip.active{border-color:var(--orange);background:var(--orange);color:#1a0d00;}
+.ct-sum{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted-2);margin-top:8px;min-height:14px;}
+.ct-sum b{color:var(--orange);}
+.ct-card{background:var(--surface-2);border:1px solid var(--border);border-left:3px solid #3a4a3a;border-radius:10px;padding:9px 11px;margin-bottom:8px;cursor:pointer;}
+.ct-card.cam{border-left-color:var(--orange);}
+.ct-card.open{border-color:var(--border-bright);}
+.ct-top{display:flex;align-items:center;gap:7px;}
+.ct-n{font-family:'Space Mono',monospace;font-weight:800;color:var(--orange);font-size:14px;flex:0 0 auto;}
+.ct-card:not(.cam) .ct-n{color:var(--muted-2);}
+.ct-parte{font-family:'Space Mono',monospace;font-size:10px;font-weight:700;background:rgba(255,170,68,.15);color:var(--orange);border-radius:6px;padding:1px 5px;flex:0 0 auto;}
+.ct-tit{flex:1;min-width:0;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ct-u{font-family:'Space Mono',monospace;font-weight:700;font-size:13px;flex:0 0 auto;}
+.ct-u small{font-weight:400;color:var(--muted);font-size:10.5px;}
+.ct-colores{font-size:11.5px;color:var(--muted-2);margin-top:3px;}
+.ct-otros{font-size:11px;color:var(--orange);opacity:.85;margin-top:2px;}
+.ct-f{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);margin-top:4px;display:flex;flex-wrap:wrap;gap:3px;align-items:baseline;}
+.ct-taller{color:var(--orange);}
+.ct-ok{color:var(--green);}
+.ct-warn{color:#ffb37a;}
+.ct-det{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border-bright);display:flex;flex-direction:column;gap:7px;cursor:default;}
+.ct-col-h{display:flex;justify-content:space-between;font-size:12px;}
+.ct-col-h span{font-family:'Space Mono',monospace;color:var(--muted-2);font-size:11px;}
+.ct-tl{display:flex;flex-wrap:wrap;gap:4px 10px;font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:2px;}
+.ct-tl b{color:var(--text);}
+.ct-ver{margin-top:2px;align-self:flex-start;background:rgba(208,112,255,.1);border:1px solid var(--purple);color:#e0b3ff;border-radius:8px;padding:6px 10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;}
 .sel-chip{display:inline-flex;align-items:center;gap:6px;background:rgba(208,112,255,.12);
   border:1px solid var(--purple);border-radius:20px;padding:5px 6px 5px 11px;font-size:12px;color:#e9ccff;}
 .sel-chip img{width:20px;height:20px;border-radius:5px;object-fit:cover;}
@@ -449,6 +484,7 @@ body.picking{padding-bottom:130px;}
   </div>
 
   <button class="sel-open" id="selOpen">＋ Analizar artículos puntuales</button>
+  <button class="ct-open" id="ctOpen">✂️ Cortes</button>
   <div class="sel-chips" id="selChips" style="display:none"></div>
   <button class="analizar-btn" id="analizarBtn" style="display:none">🔬 Analizar corte / reposición</button>
 
@@ -461,12 +497,6 @@ body.picking{padding-bottom:130px;}
       <div class="hm"><div class="hm-v" id="mValor">—</div><div class="hm-l">valor ARS</div><div class="hm-d" id="dV"></div></div>
       <div class="hm"><div class="hm-v" id="mProm">—</div><div class="hm-l">ganan. ARS</div><div class="hm-d" id="dG"></div></div>
     </div>
-  </div>
-
-  <div class="panel cam-panel" id="camPanel" style="display:none">
-    <div class="panel-head"><div class="panel-title" style="color:var(--orange)">🚚 En camino <span class="cam-sub">(en el taller)</span></div>
-      <div class="cam-total" id="camTotal"></div></div>
-    <div id="camList"></div>
   </div>
 
   <div class="panel dimmable" id="cmpPanel" style="display:none">
@@ -548,6 +578,27 @@ body.picking{padding-bottom:130px;}
       <button class="mf-clear" id="selModalClear">Limpiar</button>
       <button class="mf-apply" id="selModalApply">Aplicar (<span id="selCount">0</span>)</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL SECTOR CORTES (todos los cortes, buscar por artículo / color / número) -->
+<div class="modal" id="ctModal">
+  <div class="modal-sheet ct-sheet">
+    <div class="modal-top">
+      <div class="modal-top-row">
+        <div class="modal-title">✂️ Cortes</div>
+        <button class="modal-x" id="ctClose">×</button>
+      </div>
+      <div class="ct-sw"><input class="sel-search" id="ctSearch" placeholder="Buscar artículo, color o nº de corte…" autocomplete="off">
+        <button class="ct-clr" id="ctClr" title="borrar">×</button></div>
+      <div class="ct-filt" id="ctFilt">
+        <button class="chip" data-f="camino">🚚 En camino</button>
+        <button class="chip" data-f="llego">✅ Llegados</button>
+        <button class="chip" data-f="todos">Todos</button>
+      </div>
+      <div class="ct-sum" id="ctSum"></div>
+    </div>
+    <div class="modal-body" id="ctBody"></div>
   </div>
 </div>
 
@@ -884,44 +935,101 @@ async function loadEnCamino(){
 }
 const diasDesde=f=>Math.max(0,daysBetween(f,todayISO())-1);
 const haceTxt=n=>n===0?'hoy':n===1?'ayer':`hace ${n} días`;
-let _camAbierto=new Set(), _camTodos=false;
-// Panel "🚚 En camino": cortes en el taller (respeta artículos y colores elegidos).
+// Botón de la pantalla principal: cuántos cortes vienen en camino (respeta artículos/colores elegidos).
 function renderCamino(){
-  const pnl=$('camPanel');
-  const rows=caminoFiltrado(EN_CAMINO), viejos=caminoFiltrado(EN_CAMINO_VIEJOS);
-  if(!rows.length && !viejos.length){ pnl.style.display='none'; return; }
-  pnl.style.display='';
-  const cortes={};
-  rows.forEach(r=>{ const c=cortes[r.corte]=cortes[r.corte]||{corte:r.corte,fecha:r.fecha,u:0,arts:{}};
-    if(r.fecha<c.fecha) c.fecha=r.fecha; c.u+=r.u;
-    const a=c.arts[r.titulo+'|'+r.color]=c.arts[r.titulo+'|'+r.color]||{titulo:r.titulo,color:r.color,u:0,talles:{}};
-    a.u+=r.u; a.talles[r.talle]=(a.talles[r.talle]||0)+r.u; });
-  const lista=Object.values(cortes).sort((a,b)=>b.fecha.localeCompare(a.fecha)||b.corte.localeCompare(a.corte,undefined,{numeric:true}));
-  const total=lista.reduce((s,c)=>s+c.u,0);
-  $('camTotal').innerHTML=rows.length?`<b>${fmt(total)}</b> u · ${lista.length} corte${lista.length>1?'s':''}`:'';
-  const MAXV=6, ver=_camTodos?lista:lista.slice(0,MAXV);
-  let html=ver.map(c=>{
-    const arts=Object.values(c.arts).sort((a,b)=>b.u-a.u), n=diasDesde(c.fecha), open=_camAbierto.has(c.corte);
-    const nombres=[...new Set(arts.map(a=>a.titulo))];
-    const det=open?`<div class="cam-det">`+arts.map(a=>`<div class="cam-al"><span>${esc(a.titulo)}${a.color?` · <b>${esc(a.color)}</b>`:''}</span>`+
-      `<span class="cam-tl">${Object.entries(a.talles).sort((x,y)=>talleOrder(x[0])-talleOrder(y[0])).map(([t,u])=>`${esc(t)} <b>${fmt(u)}</b>`).join(' · ')}</span></div>`).join('')+`</div>`:'';
-    return `<div class="cam-row${open?' open':''}" data-c="${esc(c.corte)}">
-      <div class="cam-top"><span class="cam-n">#${esc(c.corte)}</span>
-        <span class="cam-a">${esc(nombres.slice(0,2).join(', '))}${nombres.length>2?` +${nombres.length-2}`:''}</span>
-        <span class="cam-u">${fmt(c.u)} u</span></div>
-      <div class="cam-f">${haceTxt(n)} · ${fmtDia(c.fecha)}${n>21?' <span class="cam-warn">· ¿demora?</span>':''}<span class="cam-chev">${open?'▴':'▾'}</span></div>${det}</div>`;
-  }).join('');
-  if(lista.length>MAXV) html+=`<button class="cam-mas" id="camMas">${_camTodos?'ver menos':`ver los ${lista.length} cortes`}</button>`;
-  if(viejos.length){
-    const cv=[...new Set(viejos.map(r=>r.corte))], uv=viejos.reduce((s,r)=>s+r.u,0);
-    html+=`<div class="cam-viejos">⚠ ${cv.length} corte${cv.length>1?'s':''} sin "Llegó" de hace más de ${ENCAMINO_DIAS} días `+
-      `(${cv.slice(0,6).map(c=>'#'+esc(c)).join(', ')}${cv.length>6?'…':''} · ${fmt(uv)} u) — <b>no se cuentan</b>. Si ya llegaron, poné la fecha en la columna G de "ingresos".</div>`;
-  }
-  $('camList').innerHTML=html;
-  $('camList').querySelectorAll('.cam-row').forEach(r=>r.onclick=()=>{
-    const c=r.dataset.c; _camAbierto.has(c)?_camAbierto.delete(c):_camAbierto.add(c); renderCamino(); });
-  const mas=$('camMas'); if(mas) mas.onclick=()=>{ _camTodos=!_camTodos; renderCamino(); };
+  const rows=caminoFiltrado(EN_CAMINO);
+  const nc=new Set(rows.map(r=>r.corte)).size, u=rows.reduce((s,r)=>s+r.u,0);
+  $('ctOpen').innerHTML='✂️ Cortes'+(nc?` <span class="ct-open-sub">· 🚚 ${nc} en camino · ${fmt(u)} u</span>`:'');
 }
+
+// ── SECTOR ✂️ CORTES: todos los cortes (en el taller y llegados) ─────────────
+// Un corte con varios artículos se separa: una tarjeta por artículo (#445 · 1/2, #445 · 2/2),
+// y cada una dice qué otros artículos salieron de ese mismo corte.
+let CORTES_ROWS=null, _ctGrupos=null, _ctFiltro='camino', _ctAbierto=new Set(), _ctMax=40;
+const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+async function openCortes(){
+  $('ctModal').classList.add('open');
+  if(state.articulos.length===1 && !$('ctSearch').value) $('ctSearch').value=state.articulos[0];
+  _ctMax=40; syncCtFilt();
+  if(!CORTES_ROWS){
+    $('ctBody').innerHTML='<div class="empty">cargando cortes…</div>'; $('ctSum').textContent='';
+    try{ CORTES_ROWS=(await fetch(WORKER_URL+'/cortes').then(r=>r.json())).rows||[]; _ctGrupos=null; }
+    catch(e){ $('ctBody').innerHTML='<div class="empty">no se pudieron cargar los cortes</div>'; return; }
+  }
+  renderCortes();
+}
+function cortesGrupos(){
+  if(_ctGrupos) return _ctGrupos;
+  const m={};
+  for(const r of CORTES_ROWS){
+    const k=r.corte+'¦'+r.titulo, u=+r.u||0, pd=+r.pend||0;
+    const g=m[k]=m[k]||{corte:r.corte,titulo:r.titulo,fecha:r.fecha,llego:'',u:0,pend:0,colores:{}};
+    if(r.fecha<g.fecha) g.fecha=r.fecha;
+    if((r.llego||'')>g.llego) g.llego=r.llego;
+    g.u+=u; g.pend+=pd;
+    const c=g.colores[r.color]=g.colores[r.color]||{u:0,talles:{}};
+    c.u+=u; c.talles[r.talle]=(c.talles[r.talle]||0)+u;
+  }
+  const gs=Object.values(m), porCorte={};
+  gs.forEach(g=>(porCorte[g.corte]=porCorte[g.corte]||[]).push(g));
+  Object.values(porCorte).forEach(arr=>{ arr.sort((a,b)=>b.u-a.u);
+    arr.forEach((g,i)=>{ g.parte=i+1; g.partes=arr.length; g.otros=arr.filter(x=>x!==g).map(x=>x.titulo); }); });
+  gs.forEach(g=>{ g.hay=normTxt(`#${g.corte} ${g.titulo} ${Object.keys(g.colores).join(' ')}`); });
+  gs.sort((a,b)=>b.fecha.localeCompare(a.fecha)||String(b.corte).localeCompare(String(a.corte),undefined,{numeric:true})||a.parte-b.parte);
+  return _ctGrupos=gs;
+}
+function syncCtFilt(){ $('ctFilt').querySelectorAll('.chip').forEach(b=>b.classList.toggle('active',b.dataset.f===_ctFiltro)); }
+function renderCortes(){
+  if(!CORTES_ROWS) return;
+  const q=normTxt($('ctSearch').value).trim(), words=q.split(/\s+/).filter(Boolean);
+  $('ctClr').style.display=q?'':'none';
+  const lim=addDays(todayISO(),-ENCAMINO_DIAS);
+  const lista=cortesGrupos().filter(g=>
+    (_ctFiltro==='todos' || (_ctFiltro==='camino'?g.pend>0:g.pend===0)) &&
+    words.every(w=>g.hay.includes(w)));
+  const nC=new Set(lista.map(g=>g.corte)).size;
+  const uT=lista.reduce((s,g)=>s+(_ctFiltro==='camino'?g.pend:g.u),0);
+  $('ctSum').innerHTML=lista.length?`<b>${fmt(nC)}</b> corte${nC>1?'s':''} · <b>${fmt(uT)}</b> u${_ctFiltro==='camino'?' en el taller':''}`:'';
+  if(!lista.length){ $('ctBody').innerHTML=`<div class="empty">${q?'nada con “'+esc($('ctSearch').value)+'”':'no hay cortes'}${_ctFiltro!=='todos'?' en esta pestaña':''}</div>`; return; }
+  const ver=lista.slice(0,_ctMax);
+  let html=ver.map(g=>{
+    const k=g.corte+'¦'+g.titulo, open=_ctAbierto.has(k);
+    const cols=Object.entries(g.colores).sort((a,b)=>b[1].u-a[1].u);
+    let est;
+    if(g.pend>0){
+      const n=diasDesde(g.fecha);
+      est=`<span class="ct-taller">🚚 en el taller · ${n===0?'desde hoy':n===1?'desde ayer':'hace '+n+' días'}</span>`+
+        (g.pend<g.u?` <span class="ct-warn">· llegó una parte, faltan ${fmt(g.pend)} u</span>`:'')+
+        (g.fecha<lim?` <span class="ct-warn">· ⚠ ¿ya llegó? falta la fecha en la columna G (no se cuenta en 🚚)</span>`:(n>21?' <span class="ct-warn">· ¿demora?</span>':''));
+    }else{
+      const t=g.llego?daysBetween(g.fecha,g.llego)-1:null;
+      est=`<span class="ct-ok">✅ llegó ${g.llego?fmtDiaY(g.llego):''}</span>${t!=null&&t>=0?` · tardó ${t} día${t===1?'':'s'}`:''}`;
+    }
+    const det=open?`<div class="ct-det">`+cols.map(([c,v])=>`<div class="ct-col"><div class="ct-col-h"><b>${esc(c||'—')}</b><span>${fmt(v.u)} u</span></div>`+
+      `<div class="ct-tl">${Object.entries(v.talles).sort((x,y)=>talleOrder(x[0])-talleOrder(y[0])).map(([t,u])=>`<span>${esc(t)} <b>${fmt(u)}</b></span>`).join('')}</div></div>`).join('')+
+      `<button class="ct-ver" data-art="${esc(g.titulo)}">📊 Ver ${esc(g.titulo)} en el análisis</button></div>`:'';
+    return `<div class="ct-card${open?' open':''}${g.pend>0?' cam':''}" data-k="${esc(k)}">
+      <div class="ct-top"><span class="ct-n">#${esc(g.corte)}</span>${g.partes>1?`<span class="ct-parte" title="este corte tiene ${g.partes} artículos">${g.parte}/${g.partes}</span>`:''}
+        <span class="ct-tit">${esc(g.titulo)}</span><span class="ct-u">${g.pend>0&&g.pend<g.u?`${fmt(g.pend)}<small> / ${fmt(g.u)}</small>`:fmt(g.u)} u</span></div>
+      <div class="ct-colores">${cols.map(([c])=>esc(c||'—')).join(' · ')}</div>
+      ${g.otros.length?`<div class="ct-otros">mismo corte: ${g.otros.map(esc).join(' · ')}</div>`:''}
+      <div class="ct-f">registrado ${fmtDiaY(g.fecha)} · ${est}<span class="cam-chev">${open?'▴':'▾'}</span></div>${det}</div>`;
+  }).join('');
+  if(lista.length>_ctMax) html+=`<button class="cam-mas" id="ctMas">ver más (${fmt(lista.length-_ctMax)} restantes)</button>`;
+  $('ctBody').innerHTML=html;
+  $('ctBody').querySelectorAll('.ct-card').forEach(el=>el.onclick=e=>{
+    if(e.target.closest('.ct-ver')) return;
+    const k=el.dataset.k; _ctAbierto.has(k)?_ctAbierto.delete(k):_ctAbierto.add(k); renderCortes(); });
+  $('ctBody').querySelectorAll('.ct-ver').forEach(b=>b.onclick=()=>{
+    state.articulos=[b.dataset.art]; $('ctModal').classList.remove('open'); renderSelChips(); refresh(); window.scrollTo({top:0,behavior:'smooth'}); });
+  const mas=$('ctMas'); if(mas) mas.onclick=()=>{ _ctMax+=60; renderCortes(); };
+}
+$('ctOpen').onclick=openCortes;
+$('ctClose').onclick=()=>$('ctModal').classList.remove('open');
+$('ctModal').onclick=e=>{ if(e.target===$('ctModal')) $('ctModal').classList.remove('open'); };
+$('ctSearch').oninput=()=>{ _ctMax=40; renderCortes(); };
+$('ctClr').onclick=()=>{ $('ctSearch').value=''; _ctMax=40; renderCortes(); $('ctSearch').focus(); };
+$('ctFilt').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ _ctFiltro=b.dataset.f; _ctMax=40; syncCtFilt(); renderCortes(); });
 
 // ── SEPARAR POR ARTÍCULO (talles de cada artículo elegido) ───────────────────
 function renderPorArticulo(el, rows, prevRows){
