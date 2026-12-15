@@ -283,7 +283,30 @@ body.picking{padding-bottom:130px;}
 .ct-taller{color:var(--orange);}
 .ct-ok{color:var(--green);}
 .ct-warn{color:#ffb37a;}
-.ct-det{margin-top:8px;padding-top:7px;border-top:1px dashed var(--border-bright);display:flex;flex-direction:column;gap:7px;cursor:default;}
+.ct-det{margin-top:8px;padding-top:9px;border-top:1px dashed var(--border-bright);display:flex;flex-direction:column;gap:10px;cursor:default;}
+.ct-head{display:flex;gap:10px;align-items:flex-start;}
+.ct-main{flex:1;min-width:0;}
+.ct-img{width:52px;height:52px;border-radius:9px;object-fit:cover;flex:0 0 auto;background:var(--surface);}
+.ct-img.ph{display:flex;align-items:center;justify-content:center;font-size:22px;opacity:.5;}
+.ct-gw{overflow-x:auto;border-radius:9px;border:1px solid var(--border);}
+.ct-grid{width:100%;border-collapse:collapse;font-family:'Space Mono',monospace;font-size:12px;}
+.ct-grid th{background:rgba(255,170,68,.10);color:var(--orange);font-weight:700;padding:7px 6px;text-align:center;font-size:11px;}
+.ct-grid td{padding:7px 6px;text-align:center;border-top:1px solid var(--border);color:var(--text);font-weight:700;}
+.ct-grid td.z{color:var(--muted);opacity:.5;font-weight:400;}
+.ct-grid tbody tr:nth-child(even) td{background:rgba(255,255,255,.02);}
+.ct-grid .ct-gc{text-align:left;font-family:'Space Grotesk',sans-serif;font-weight:700;white-space:nowrap;padding-left:10px;}
+.ct-grid td.ct-gc{color:var(--text);font-size:12.5px;}
+.ct-grid .ct-gt{color:var(--orange);border-left:1px solid var(--border);}
+.ct-grid tfoot td{background:rgba(255,170,68,.06);color:var(--orange);border-top:1px solid var(--border-bright);}
+.ct-sug{display:none;position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:var(--surface-2);border:1px solid var(--border-bright);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.5);max-height:330px;overflow-y:auto;}
+.ct-sug.open{display:block;}
+.ct-s{display:flex;align-items:center;gap:9px;padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--border);}
+.ct-s:last-child{border-bottom:none;}
+.ct-s:hover{background:rgba(255,170,68,.08);}
+.ct-s img,.ct-s-ph{width:32px;height:32px;border-radius:7px;object-fit:cover;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:16px;background:var(--surface);}
+.ct-s-n{font-family:'Space Mono',monospace;font-weight:800;color:var(--orange);flex:0 0 auto;min-width:32px;}
+.ct-s-t{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ct-s-c{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);flex:0 0 auto;}
 .ct-col-h{display:flex;justify-content:space-between;font-size:12px;}
 .ct-col-h span{font-family:'Space Mono',monospace;color:var(--muted-2);font-size:11px;}
 .ct-tl{display:flex;flex-wrap:wrap;gap:4px 10px;font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);margin-top:2px;}
@@ -590,7 +613,8 @@ body.picking{padding-bottom:130px;}
         <button class="modal-x" id="ctClose">×</button>
       </div>
       <div class="ct-sw"><input class="sel-search" id="ctSearch" placeholder="Buscar artículo, color o nº de corte…" autocomplete="off">
-        <button class="ct-clr" id="ctClr" title="borrar">×</button></div>
+        <button class="ct-clr" id="ctClr" title="borrar">×</button>
+        <div class="ct-sug" id="ctSug"></div></div>
       <div class="ct-filt" id="ctFilt">
         <button class="chip" data-f="camino">🚚 En camino</button>
         <button class="chip" data-f="llego">✅ Llegados</button>
@@ -946,10 +970,11 @@ function renderCamino(){
 // Un corte con varios artículos se separa: una tarjeta por artículo (#445 · 1/2, #445 · 2/2),
 // y cada una dice qué otros artículos salieron de ese mismo corte.
 let CORTES_ROWS=null, _ctGrupos=null, _ctFiltro='camino', _ctAbierto=new Set(), _ctMax=40;
+let _ctExact=null;   // {tipo:'art'|'color'|'corte', v} cuando se elige una sugerencia
 const normTxt=t=>String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 async function openCortes(){
   $('ctModal').classList.add('open');
-  if(state.articulos.length===1 && !$('ctSearch').value) $('ctSearch').value=state.articulos[0];
+  if(state.articulos.length===1 && !$('ctSearch').value){ $('ctSearch').value=state.articulos[0]; _ctExact={tipo:'art',v:state.articulos[0]}; }
   _ctMax=40; syncCtFilt();
   if(!CORTES_ROWS){
     $('ctBody').innerHTML='<div class="empty">cargando cortes…</div>'; $('ctSum').textContent='';
@@ -984,9 +1009,11 @@ function renderCortes(){
   const q=normTxt($('ctSearch').value).trim(), words=q.split(/\s+/).filter(Boolean);
   $('ctClr').style.display=q?'':'none';
   const lim=addDays(todayISO(),-ENCAMINO_DIAS);
+  const X=_ctExact;
   const lista=cortesGrupos().filter(g=>
     (_ctFiltro==='todos' || (_ctFiltro==='camino'?g.pend>0:g.pend===0)) &&
-    words.every(w=>g.hay.includes(w)));
+    (X ? (X.tipo==='art'?g.titulo===X.v : X.tipo==='corte'?String(g.corte)===X.v : (X.v in g.colores))
+       : words.every(w=>g.hay.includes(w))));
   const nC=new Set(lista.map(g=>g.corte)).size;
   const uT=lista.reduce((s,g)=>s+(_ctFiltro==='camino'?g.pend:g.u),0);
   $('ctSum').innerHTML=lista.length?`<b>${fmt(nC)}</b> corte${nC>1?'s':''} · <b>${fmt(uT)}</b> u${_ctFiltro==='camino'?' en el taller':''}`:'';
@@ -1005,15 +1032,27 @@ function renderCortes(){
       const t=g.llego?daysBetween(g.fecha,g.llego)-1:null;
       est=`<span class="ct-ok">✅ llegó ${g.llego?fmtDiaY(g.llego):''}</span>${t!=null&&t>=0?` · tardó ${t} día${t===1?'':'s'}`:''}`;
     }
-    const det=open?`<div class="ct-det">`+cols.map(([c,v])=>`<div class="ct-col"><div class="ct-col-h"><b>${esc(c||'—')}</b><span>${fmt(v.u)} u</span></div>`+
-      `<div class="ct-tl">${Object.entries(v.talles).sort((x,y)=>talleOrder(x[0])-talleOrder(y[0])).map(([t,u])=>`<span>${esc(t)} <b>${fmt(u)}</b></span>`).join('')}</div></div>`).join('')+
-      `<button class="ct-ver" data-art="${esc(g.titulo)}">📊 Ver ${esc(g.titulo)} en el análisis</button></div>`:'';
+    let det='';
+    if(open){
+      // Grilla: una fila por color, una columna por talle, totales al costado y abajo.
+      const talles=[...new Set(cols.flatMap(([,v])=>Object.keys(v.talles)))].sort((a,b)=>talleOrder(a)-talleOrder(b));
+      const tot={}; cols.forEach(([,v])=>talles.forEach(t=>tot[t]=(tot[t]||0)+(v.talles[t]||0)));
+      det=`<div class="ct-det"><div class="ct-gw"><table class="ct-grid">
+        <thead><tr><th class="ct-gc">Color</th>${talles.map(t=>`<th>${esc(t)}</th>`).join('')}<th class="ct-gt">Total</th></tr></thead>
+        <tbody>${cols.map(([c,v])=>`<tr><td class="ct-gc">${esc(c||'—')}</td>${talles.map(t=>{const u=v.talles[t]||0; return `<td${u?'':' class="z"'}>${u?fmt(u):'·'}</td>`;}).join('')}<td class="ct-gt">${fmt(v.u)}</td></tr>`).join('')}</tbody>
+        ${cols.length>1?`<tfoot><tr><td class="ct-gc">Total</td>${talles.map(t=>`<td>${fmt(tot[t])}</td>`).join('')}<td class="ct-gt">${fmt(g.u)}</td></tr></tfoot>`:''}
+      </table></div>
+      <button class="ct-ver" data-art="${esc(g.titulo)}">📊 Ver ${esc(g.titulo)} en el análisis</button></div>`;
+    }
+    const img=articleColorImage(g.titulo, cols.map(([c])=>c));
+    const thumb=img?`<img class="ct-img" src="${esc(img)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ct-img ph',textContent:'👕'}))">`:`<div class="ct-img ph">👕</div>`;
     return `<div class="ct-card${open?' open':''}${g.pend>0?' cam':''}" data-k="${esc(k)}">
+      <div class="ct-head">${thumb}<div class="ct-main">
       <div class="ct-top"><span class="ct-n">#${esc(g.corte)}</span>${g.partes>1?`<span class="ct-parte" title="este corte tiene ${g.partes} artículos">${g.parte}/${g.partes}</span>`:''}
         <span class="ct-tit">${esc(g.titulo)}</span><span class="ct-u">${g.pend>0&&g.pend<g.u?`${fmt(g.pend)}<small> / ${fmt(g.u)}</small>`:fmt(g.u)} u</span></div>
       <div class="ct-colores">${cols.map(([c])=>esc(c||'—')).join(' · ')}</div>
       ${g.otros.length?`<div class="ct-otros">mismo corte: ${g.otros.map(esc).join(' · ')}</div>`:''}
-      <div class="ct-f">registrado ${fmtDiaY(g.fecha)} · ${est}<span class="cam-chev">${open?'▴':'▾'}</span></div>${det}</div>`;
+      <div class="ct-f">registrado ${fmtDiaY(g.fecha)} · ${est}<span class="cam-chev">${open?'▴':'▾'}</span></div></div></div>${det}</div>`;
   }).join('');
   if(lista.length>_ctMax) html+=`<button class="cam-mas" id="ctMas">ver más (${fmt(lista.length-_ctMax)} restantes)</button>`;
   $('ctBody').innerHTML=html;
@@ -1027,8 +1066,35 @@ function renderCortes(){
 $('ctOpen').onclick=openCortes;
 $('ctClose').onclick=()=>$('ctModal').classList.remove('open');
 $('ctModal').onclick=e=>{ if(e.target===$('ctModal')) $('ctModal').classList.remove('open'); };
-$('ctSearch').oninput=()=>{ _ctMax=40; renderCortes(); };
-$('ctClr').onclick=()=>{ $('ctSearch').value=''; _ctMax=40; renderCortes(); $('ctSearch').focus(); };
+// Autocompletar: artículos, colores y nº de corte que hay en el listado (con cuántos cortes en la pestaña actual).
+function renderCtSug(){
+  const box=$('ctSug'), q=normTxt($('ctSearch').value).trim();
+  if(!q || _ctExact || !CORTES_ROWS){ box.innerHTML=''; box.classList.remove('open'); return; }
+  const words=q.split(/\s+/).filter(Boolean), okW=t=>{ const n=normTxt(t); return words.every(w=>n.includes(w)); };
+  const enTab=g=>_ctFiltro==='todos' || (_ctFiltro==='camino'?g.pend>0:g.pend===0);
+  const arts={}, colores={}, cortes={};
+  cortesGrupos().forEach(g=>{ const n=enTab(g)?1:0;
+    if(okW(g.titulo)){ const a=arts[g.titulo]=arts[g.titulo]||{n:0,cols:Object.keys(g.colores)}; a.n+=n; }
+    Object.keys(g.colores).forEach(c=>{ if(c && okW(c)) colores[c]=(colores[c]||0)+n; });
+    if(/^#?\d/.test(q) && normTxt('#'+g.corte).includes(q.replace(/^#?/,'#'))) cortes[g.corte]=cortes[g.corte]||g;
+  });
+  const ord=(a,b)=>(b[1].n??b[1])-(a[1].n??a[1]);
+  const items=[
+    ...Object.entries(cortes).slice(0,4).map(([c,g])=>({tipo:'corte',v:c,html:`<span class="ct-s-n">#${esc(c)}</span><span class="ct-s-t">${esc(g.titulo)}${g.partes>1?' +'+(g.partes-1):''}</span>`})),
+    ...Object.entries(arts).sort(ord).slice(0,7).map(([t,a])=>{ const im=articleColorImage(t,a.cols);
+      return {tipo:'art',v:t,html:`${im?`<img src="${esc(im)}" loading="lazy">`:'<span class="ct-s-ph">👕</span>'}<span class="ct-s-t">${esc(t)}</span><span class="ct-s-c">${a.n?a.n+' corte'+(a.n>1?'s':''):'—'}</span>`}; }),
+    ...Object.entries(colores).filter(([,n])=>n>0).sort(ord).slice(0,4).map(([c,n])=>({tipo:'color',v:c,html:`<span class="ct-s-ph">🎨</span><span class="ct-s-t">Color <b>${esc(c)}</b></span><span class="ct-s-c">${n?n+' corte'+(n>1?'s':''):'—'}</span>`})),
+  ];
+  box.innerHTML=items.map((it,i)=>`<div class="ct-s" data-i="${i}">${it.html}</div>`).join('');
+  box.classList.toggle('open',items.length>0);
+  box.querySelectorAll('.ct-s').forEach(el=>{ el.onmousedown=e=>e.preventDefault(); el.onclick=()=>{
+    const it=items[+el.dataset.i]; _ctExact={tipo:it.tipo,v:it.v};
+    $('ctSearch').value=it.tipo==='corte'?'#'+it.v:it.v; _ctMax=40; renderCtSug(); renderCortes(); $('ctSearch').blur(); }; });
+}
+$('ctSearch').oninput=()=>{ _ctExact=null; _ctMax=40; renderCtSug(); renderCortes(); };
+$('ctSearch').onfocus=renderCtSug;
+$('ctSearch').onblur=()=>setTimeout(()=>{ $('ctSug').classList.remove('open'); },250);
+$('ctClr').onclick=()=>{ $('ctSearch').value=''; _ctExact=null; _ctMax=40; renderCortes(); $('ctSearch').focus(); renderCtSug(); };
 $('ctFilt').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{ _ctFiltro=b.dataset.f; _ctMax=40; syncCtFilt(); renderCortes(); });
 
 // ── SEPARAR POR ARTÍCULO (talles de cada artículo elegido) ───────────────────
@@ -1625,6 +1691,21 @@ let IMAGES_MAP={}, ARTICLES=[], _imgByTitle=null;
 // Imagen de un artículo por su NOMBRE: primero el override, si no la primera imagen
 // de un producto del catálogo con ese título (índice armado una sola vez).
 let CATALOG=[];
+// Foto de un artículo en un color: prueba los colores en orden (los del corte), después Negro, después cualquiera.
+let _imgByTC=null;
+function articleColorImage(name, colores){
+  if(!_imgByTC){
+    _imgByTC={};
+    for(const p of CATALOG){
+      const u=IMAGES_MAP[p.codigo]||IMAGES_MAP[String(p.codigo)]||'';
+      const k=(p.titulo||'').toLowerCase()+'|'+(p.color||'').toLowerCase();
+      if(u && !_imgByTC[k]) _imgByTC[k]=u;
+    }
+  }
+  const t=(name||'').toLowerCase();
+  for(const c of [...(colores||[]),'Negro']){ const u=_imgByTC[t+'|'+String(c).toLowerCase()]; if(u) return u; }
+  return articleImage(name);
+}
 function articleImage(name){
   if(homeArticlePhotos[name]) return homeArticlePhotos[name];
   if(!_imgByTitle){
@@ -1647,7 +1728,8 @@ async function loadSelectorData(){
     ]);
     IMAGES_MAP=im.images||{};
     const prods=cat.products||[];
-    CATALOG=prods.map(p=>({codigo:p.codigo,titulo:p.titulo||p.articulo||''}));
+    CATALOG=prods.map(p=>({codigo:p.codigo,titulo:p.titulo||p.articulo||'',color:p.color||''}));
+    _imgByTC=null;
     _imgByTitle=null;
     STOCK_PRODUCTS=prods.map(p=>({titulo:(p.titulo||p.articulo||''),color:p.color||'',talle:p.talle||'',stock:+(p.stock||0)}));
     STOCK_BY_TITLE={}; STOCK_PRODUCTS.forEach(p=>{ STOCK_BY_TITLE[p.titulo]=(STOCK_BY_TITLE[p.titulo]||0)+p.stock; });
