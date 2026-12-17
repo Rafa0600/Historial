@@ -352,13 +352,6 @@ body.picking{padding-bottom:130px;}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(3px);z-index:200;
   display:none;align-items:flex-end;justify-content:center;}
 .modal.open{display:flex;}
-#exitModal{z-index:300;align-items:center;}
-.exit-box{margin:auto;background:#1b1d27;border:1px solid #2c2f3d;border-radius:16px;padding:20px 20px 16px;width:min(320px,88vw);text-align:center;}
-.exit-t{font-size:17px;font-weight:700;color:#fff;}
-.exit-s{font-size:13px;color:#9a9db0;margin:6px 0 16px;}
-.exit-b{display:flex;gap:10px;}
-.exit-b button{flex:1;padding:12px;border-radius:10px;border:1px solid #2c2f3d;background:#232633;color:#e6e7ee;font:inherit;font-size:15px;font-weight:600;cursor:pointer;}
-.exit-b #exitSi{background:#e0525a;border-color:#e0525a;color:#fff;}
 .modal-sheet{width:100%;max-width:640px;background:var(--surface);border:1px solid var(--border-bright);
   border-bottom:none;border-radius:18px 18px 0 0;max-height:88vh;display:flex;flex-direction:column;animation:sheetUp .28s var(--ease);}
 @keyframes sheetUp{from{transform:translateY(30px);opacity:.4}}
@@ -595,11 +588,6 @@ body.picking{padding-bottom:130px;}
 </div>
 
 <!-- MODAL SELECTOR DE ARTÍCULOS -->
-<div class="modal" id="exitModal"><div class="exit-box">
-  <div class="exit-t">¿Salir de Análisis de Ventas?</div>
-  <div class="exit-s">Tocá atrás otra vez o “Salir”.</div>
-  <div class="exit-b"><button id="exitNo">Quedarme</button><button id="exitSi">Salir</button></div>
-</div></div>
 <div class="modal" id="selModal">
   <div class="modal-sheet">
     <div class="modal-top">
@@ -1941,31 +1929,21 @@ init();
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
-// ── Botón ATRÁS del celular: cierra ventanas en vez de cerrar la app; en la pantalla principal pregunta si salir ──
+// ── Botón ATRÁS del celular: cierra la ventana abierta; en la pantalla principal NO hace nada (ni sale ni toca filtros). Para salir: botón Home ──
 (function(){
   const GUARD={g:'mikra-root'};
   const armar=()=>{ if(!(history.state&&history.state.g==='mikra-root')) history.pushState(GUARD,''); };
   if(!history.state || history.state.g!=='mikra-root'){ history.replaceState({g:'mikra-base'},''); history.pushState(GUARD,''); }
   // Chrome ignora entradas creadas sin toque del usuario → se vuelve a armar al tocar
-  document.addEventListener('pointerdown',()=>{ if(!$('exitModal').classList.contains('open')) armar(); },true);
+  document.addEventListener('pointerdown',armar,true);
   const cerrarAlgo=()=>{
-    if($('exitModal').classList.contains('open')){ $('exitModal').classList.remove('open'); return true; }
-    const sug=$('ctSug'); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return true; }
+    const sug=$('ctSug'); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return; }
     for(const id of ['analisisModal','ctModal','selModal']){
-      const m=$(id); if(m&&m.classList.contains('open')){ if(id==='selModal') closeModal(); else m.classList.remove('open'); return true; }
+      const m=$(id); if(m&&m.classList.contains('open')){ if(id==='selModal') closeModal(); else m.classList.remove('open'); return; }
     }
-    const rr=$('rangeRow'); if(rr&&!rr.hidden){ rr.hidden=true; return true; }
-    return false;
+    const rr=$('rangeRow'); if(rr&&!rr.hidden){ rr.hidden=true; }
   };
-  window.addEventListener('popstate',()=>{
-    if($('exitModal').classList.contains('open')){ salir(); return; }   // atrás otra vez con la pregunta abierta = salir
-    if(cerrarAlgo()){ history.pushState(GUARD,''); return; }
-    $('exitModal').classList.add('open');                                // quedó sin guardia: otro atrás sale
-  });
-  function salir(){ $('exitModal').classList.remove('open'); try{ window.close(); }catch(e){} history.back(); }
-  $('exitNo').onclick=()=>{ $('exitModal').classList.remove('open'); armar(); };
-  $('exitSi').onclick=salir;
-  $('exitModal').onclick=e=>{ if(e.target===$('exitModal')){ $('exitModal').classList.remove('open'); armar(); } };
+  window.addEventListener('popstate',()=>{ cerrarAlgo(); history.pushState(GUARD,''); });
 })();
 </script>
 </body>
