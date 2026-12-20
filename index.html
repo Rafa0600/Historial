@@ -2173,7 +2173,11 @@ function dxCalc(){
     if(ya){ for(const f of ['stock','cam','vend','vend7']) ya[f]+=row[f]; } else c.rows.push(row);
   }
   const out=[];
+  // ventas del artículo entero (todos sus colores): al filtrar por un color, primero los artículos que más se venden
+  const artVend={};
+  for(const c of Object.values(cols)) artVend[c.titulo]=(artVend[c.titulo]||0)+c.rows.reduce((s,r)=>s+r.vend,0);
   for(const c of Object.values(cols)){
+    c.artVend=artVend[c.titulo]||0;
     const T=f=>c.rows.reduce((s,r)=>s+r[f],0);
     c.stock=T('stock'); c.cam=T('cam'); c.vend=T('vend'); c.vend7=T('vend7');
     const regla=dxRegla(c.titulo,c.color), Hd=Math.max(N, regla&&regla.dias||0), U=regla&&regla.unidades||0;
@@ -2267,7 +2271,11 @@ function dxArticulos(list){
 }
 function dxRender(){
   const N=DX.N, base=dxBase(false);
-  const items=DX.view==='art' ? dxArticulos(base) : base;
+  // Filtrando por color: orden de necesidad = estado y después el artículo que MÁS se vende (aunque ese color venda poco)
+  const porColor=DX.view==='color' && (DX.col || dxWords(DX.q).cw.length);
+  const items=DX.view==='art' ? dxArticulos(base)
+    : porColor ? base.slice().sort((a,b)=>DX_RANK[b.estado]-DX_RANK[a.estado] || b.artVend-a.artVend || b.falta-a.falta) : base;
+  DX._porColor=porColor;
   const cnt={rojo:0,amarillo:0,verde:0}; items.forEach(c=>cnt[c.estado]++);
   const LBL={rojo:'🔴 No alcanza',amarillo:'🟡 Al borde',verde:'🟢 Bien',todos:'Todos'};
   document.querySelectorAll('#dxFilt .chip').forEach(b=>{ const f=b.dataset.f;
@@ -2303,7 +2311,7 @@ function dxCard(c){
     <div class="ct-head">${dxImg(c.titulo,[c.color])}<div class="ct-main">
       <div class="dx-top"><div class="ct-tit">${esc(c.titulo)} <span class="dx-col">· ${esc(c.color||'—')}</span>${c.regla?'<span class="dx-rg">🎯</span>':''}</div>
         <div class="dx-dur ${c.estado}">${c.dias<1?'agotado':c.porTalles?'por talles':'dura '+dxDur(c.dias)}</div></div>
-      <div class="dx-l">Vendiste <b>${fmt(c.vend)}</b> en ${N} días${c.trend>1?` · <span class="dx-up">↑ la última semana va más rápido</span>`:''}</div>
+      <div class="dx-l">Vendiste <b>${fmt(c.vend)}</b> en ${N} días${DX._porColor?` <span style="color:var(--muted-2)">(el artículo: ${fmt(c.artVend)})</span>`:''}${c.trend>1?` · <span class="dx-up">↑ la última semana va más rápido</span>`:''}</div>
       <div class="dx-l">Tenés 📦 <b>${fmt(c.stock)}</b>${c.cam?` + 🚚 <b>${fmt(c.cam)}</b>`:''}${c.regla?'':` → ${queda}`}</div>
       ${c.regla?`<div class="dx-obj">🎯 Mínimo ${dxReglaTxt(c.regla)}: necesitás ~${fmt(Math.round(c.T))} u → ${c.stock+c.cam>=c.T?`<span class="dx-bien">cubierto (sobran ~${fmt(Math.round(c.stock+c.cam-c.T))})</span>`:`<span class="dx-neg">faltan ~${fmt(Math.round(c.T-c.stock-c.cam))} u</span>`}</div>`:''}
       <div class="dx-bar"><i class="${c.estado}" style="width:${pct}%"></i><em></em></div>
