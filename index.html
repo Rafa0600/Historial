@@ -309,7 +309,37 @@ body.picking{padding-bottom:130px;}
 .dx-grid td.rojo{color:var(--red);} .dx-grid td.amarillo{color:var(--orange);}
 .dx-ver{align-self:flex-start;background:none;border:1px solid var(--yellow);color:var(--yellow);border-radius:9px;padding:8px 12px;font:inherit;font-size:13.5px;cursor:pointer;}
 .dx-more{display:block;width:100%;background:none;border:1px dashed var(--border-bright);color:var(--muted-2);border-radius:10px;padding:10px;font:inherit;cursor:pointer;}
-.dx-empty{color:var(--muted-2);text-align:center;padding:30px 10px;font-size:14px;line-height:1.5;}   /* alto FIJO: el buscador no salta al cambiar la cantidad de resultados */
+.dx-empty{color:var(--muted-2);text-align:center;padding:30px 10px;font-size:14px;line-height:1.5;}
+/* pantalla completa */
+#dxModal{padding:0;align-items:stretch;}
+#dxModal .dx-sheet{max-width:none;width:100%;height:100%;max-height:none;border-radius:0;border:none;}
+#dxModal .modal-top{padding:12px 16px 8px;}
+#dxModal .modal-top-row{margin-bottom:8px;}
+#dxBody{display:grid;grid-template-columns:repeat(auto-fill,minmax(380px,1fr));gap:10px;align-content:start;}
+#dxBody .dx-card{margin-bottom:0;}
+#dxBody .dx-empty,#dxBody .dx-more,#dxBody .dx-info{grid-column:1/-1;}
+.dx-info{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);line-height:1.5;}
+.dx-cfg{margin-bottom:8px;}
+.dx-view button{font-family:inherit;font-size:13.5px;}
+.dx-view button.on{background:var(--text);color:#000;}
+.dx-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.dx-act:empty{display:none;}
+.dx-pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,230,0,.12);border:1px solid var(--yellow);color:var(--yellow);
+  border-radius:20px;padding:5px 6px 5px 11px;font-size:13.5px;font-weight:600;cursor:pointer;}
+.dx-pill b{font-size:16px;line-height:1;padding:0 4px;}
+.dx-cols{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:3px;scrollbar-width:thin;}
+.dx-cols:empty{display:none;}
+.dx-cols .chip{flex:0 0 auto;font-family:inherit;font-size:13px;}
+.dx-cols .chip.active{border-color:var(--yellow);background:var(--yellow);color:#1a1600;font-weight:700;}
+.dx-cols .chip i{font-style:normal;font-family:'Space Mono',monospace;font-size:11px;opacity:.75;margin-left:3px;}
+.dx-cols .lbl{flex:0 0 auto;align-self:center;font-size:12px;color:var(--muted);}
+.dx-s-c b{font-weight:700;}
+.dx-badge{font-family:'Space Mono',monospace;font-weight:800;font-size:13px;flex:0 0 auto;text-align:right;line-height:1.35;}
+.dx-badge .r{color:var(--red);} .dx-badge .a{color:var(--orange);} .dx-badge .v{color:var(--green);}
+.dx-grid tr.go{cursor:pointer;} .dx-grid tr.go:hover td{background:rgba(255,230,0,.06);}
+.dx-grid td.cl{text-align:left;font-family:'Space Grotesk',sans-serif;font-weight:600;}
+.dx-btns{display:flex;gap:8px;flex-wrap:wrap;}
+@media (max-width:600px){ #dxBody{grid-template-columns:1fr;} .dx-cfg{font-size:12.5px;} }   /* alto FIJO: el buscador no salta al cambiar la cantidad de resultados */
 .ct-sw{position:relative;}
 .ct-sw .sel-search:focus{border-color:var(--orange);}
 .ct-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;}
@@ -683,28 +713,33 @@ body.picking{padding-bottom:130px;}
 
 <!-- 🩺 ¿QUÉ ME VA A FALTAR? (ventas de los últimos N días vs stock + en camino) -->
 <div class="modal" id="dxModal">
-  <div class="modal-sheet ct-sheet">
+  <div class="modal-sheet dx-sheet">
     <div class="modal-top">
       <div class="modal-top-row">
         <div class="modal-title">🩺 ¿Qué me va a faltar?</div>
         <button class="modal-x" id="dxClose">×</button>
       </div>
       <div class="dx-cfg">
-        <span>Según lo vendido en</span>
+        <div class="dx-seg dx-view" id="dxView"><button data-v="color">🎨 Por color</button><button data-v="art">👕 Por artículo</button></div>
+        <span>vendido en</span>
         <div class="dx-seg" id="dxDias"><button data-n="15">15</button><button data-n="30">30</button><button data-n="45">45</button><button data-n="60">60</button></div>
         <span>días</span>
-        <span class="dx-tl">· taller <button data-d="-2">−</button><b id="dxLead">14</b><button data-d="2">+</button> días</span>
+      </div>
+      <div class="dx-cfg">
+        <span class="dx-tl">Taller <button data-d="-2">−</button><b id="dxLead">14</b><button data-d="2">+</button> días</span>
         <button class="chip" id="dxExt" title="Sumar las ventas que se cargan a mano en la hoja ingresos (Local / TN)">＋ Ventas del local</button>
       </div>
-      <div class="ct-sw"><input class="sel-search" id="dxSearch" placeholder="Buscar artículo o color…" autocomplete="off">
-        <button class="ct-clr" id="dxClr" title="borrar">×</button></div>
+      <div class="ct-sw"><input class="sel-search" id="dxSearch" placeholder="Buscar artículo o color… (ej: top, negro)" autocomplete="off">
+        <button class="ct-clr" id="dxClr" title="borrar">×</button>
+        <div class="ct-sug" id="dxSug"></div></div>
+      <div class="dx-act" id="dxAct"></div>
       <div class="ct-filt" id="dxFilt">
         <button class="chip" data-f="rojo">🔴 No alcanza</button>
         <button class="chip" data-f="amarillo">🟡 Al borde</button>
         <button class="chip" data-f="verde">🟢 Bien</button>
         <button class="chip" data-f="todos">Todos</button>
       </div>
-      <div class="ct-sum" id="dxSum"></div>
+      <div class="dx-cols" id="dxCols"></div>
     </div>
     <div class="modal-body" id="dxBody"></div>
   </div>
@@ -2017,9 +2052,9 @@ if ('serviceWorker' in navigator) {
 // ese ritmo), por artículo + COLOR (se corta todo junto), comparado con 📦 stock + 🚚 en camino.
 // 🔴 no llega a los N días · 🟡 llega, pero queda menos de lo que se vende mientras se hace otro corte (N + taller)
 // · 🟢 bien. Los talles agotados que pesan mucho en las ventas suben el estado del color.
-const DX={N:30, lead:14, ext:true, filtro:'rojo', q:'', abierto:null, max:40};
+const DX={N:30, lead:14, ext:true, view:'color', filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false};
 try{ Object.assign(DX, JSON.parse(localStorage.getItem('dx_cfg_v1')||'{}')); }catch(e){}
-const dxSave=()=>{ try{ localStorage.setItem('dx_cfg_v1', JSON.stringify({N:DX.N, lead:DX.lead, ext:DX.ext})); }catch(e){} };
+const dxSave=()=>{ try{ localStorage.setItem('dx_cfg_v1', JSON.stringify({N:DX.N, lead:DX.lead, ext:DX.ext, view:DX.view})); }catch(e){} };
 let DX_PROD=null, DX_PACKS=new Set(), DX_REPO={}, DX_LIST=[];
 const DX_RANK={rojo:3,amarillo:2,verde:1};
 async function dxLoad(){
@@ -2091,8 +2126,12 @@ function dxCalc(){
   return out;
 }
 const dxDur=d=>!isFinite(d)?'∞':d<1?'agotado':d>=365?'+1 año':'~'+Math.round(d)+' días';
+const dxDurC=d=>!isFinite(d)?'∞':d<1?'agotado':d>=365?'+1 año':Math.round(d)+'d';
+const dxImg=(t,cols)=>{ const img=articleColorImage(t,cols);
+  return img?`<img class="ct-img" src="${esc(img)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ct-img ph',textContent:'📦'}))">`:'<div class="ct-img ph">📦</div>'; };
 function dxSync(){
   document.querySelectorAll('#dxDias button').forEach(b=>b.classList.toggle('on', +b.dataset.n===DX.N));
+  document.querySelectorAll('#dxView button').forEach(b=>b.classList.toggle('on', b.dataset.v===DX.view));
   $('dxLead').textContent=DX.lead;
   $('dxExt').classList.toggle('on', DX.ext);
   document.querySelectorAll('#dxFilt .chip').forEach(b=>b.classList.toggle('active', b.dataset.f===DX.filtro));
@@ -2105,24 +2144,64 @@ async function dxRefresh(){
   }
   DX_LIST=dxCalc(); dxRender();
 }
+// Filtros que se aplican a los colores (artículo elegido, texto libre, color elegido)
+// Cada palabra: si empieza alguna palabra de algún nombre de artículo, se busca en el nombre ("top" → tops, no "Gris Topo");
+// si no, se busca en el color ("top negro" → tops en negro).
+const dxPal=t=>normTxt(t).split(/[^a-z0-9ñ]+/).filter(Boolean);
+function dxWords(q){
+  const ws=normTxt(q).split(/\s+/).filter(Boolean), tw=[], cw=[];
+  const titulos=[...new Set(DX_LIST.map(c=>c.titulo))].map(dxPal);
+  for(const w of ws) (titulos.some(p=>p.some(x=>x.startsWith(w))) ? tw : cw).push(w);
+  return {tw, cw};
+}
+const dxOk=(txt,ws)=>{ const p=dxPal(txt), n=normTxt(txt); return ws.every(w=>p.some(x=>x.startsWith(w)) || n.includes(w)); };
+function dxBase(sinColor){
+  const {tw,cw}=dxWords(DX.q);
+  return DX_LIST.filter(c=>(!DX.art || c.titulo===DX.art) && (sinColor || !DX.col || c.color===DX.col) &&
+    (!tw.length || dxOk(c.titulo,tw)) && (!cw.length || dxOk(c.color,cw)));
+}
+// Vista por artículo: suma todos sus colores (el estado es el del peor color)
+function dxArticulos(list){
+  const m={};
+  for(const c of list){
+    const a=m[c.titulo] ||= {titulo:c.titulo, cols:[], stock:0, cam:0, vend:0, rate:0, falta:0, cortar:0};
+    a.cols.push(c); a.stock+=c.stock; a.cam+=c.cam; a.vend+=c.vend; a.rate+=c.rate; a.falta+=c.falta;
+    if(c.estado!=='verde') a.cortar+=c.cortar;
+  }
+  return Object.values(m).map(a=>{
+    a.dias=a.rate>0?(a.stock+a.cam)/a.rate:Infinity;
+    a.nR=a.cols.filter(c=>c.estado==='rojo').length; a.nA=a.cols.filter(c=>c.estado==='amarillo').length;
+    a.estado=a.nR?'rojo':a.nA?'amarillo':'verde';
+    return a;
+  }).sort((x,y)=>DX_RANK[y.estado]-DX_RANK[x.estado] || y.falta-x.falta || x.dias-y.dias || y.vend-x.vend);
+}
 function dxRender(){
-  const N=DX.N, words=normTxt(DX.q).split(/\s+/).filter(Boolean);
-  const base=DX_LIST.filter(c=>!words.length || words.every(w=>normTxt(c.titulo+' '+c.color).includes(w)));
-  const cnt={rojo:0,amarillo:0,verde:0}; base.forEach(c=>cnt[c.estado]++);
+  const N=DX.N, base=dxBase(false);
+  const items=DX.view==='art' ? dxArticulos(base) : base;
+  const cnt={rojo:0,amarillo:0,verde:0}; items.forEach(c=>cnt[c.estado]++);
   const LBL={rojo:'🔴 No alcanza',amarillo:'🟡 Al borde',verde:'🟢 Bien',todos:'Todos'};
   document.querySelectorAll('#dxFilt .chip').forEach(b=>{ const f=b.dataset.f;
-    b.textContent=LBL[f]+' · '+(f==='todos'?base.length:cnt[f]); });
-  const list=DX.filtro==='todos' ? base : base.filter(c=>c.estado===DX.filtro);
-  $('dxSum').innerHTML=`Vendido en los últimos <b>${N}</b> días${DX.ext?' (+ local)':''} vs 📦 stock + 🚚 en camino · `+
-    `🔴 no llega a ${N} días · 🟡 queda poco (menos de ${N+DX.lead} d)`;
-  if(!list.length){ $('dxBody').innerHTML=`<div class="dx-empty">${DX.filtro==='rojo'?'Nada que no alcance 👌':'Nada por acá.'}</div>`; return; }
-  $('dxBody').innerHTML=list.slice(0,DX.max).map(dxCard).join('')+
+    b.textContent=LBL[f]+' · '+(f==='todos'?items.length:cnt[f]); });
+  // filtros activos (se sacan tocándolos)
+  $('dxAct').innerHTML=(DX.art?`<span class="dx-pill" data-x="art">👕 ${esc(DX.art)} <b>×</b></span>`:'')+
+    (DX.col?`<span class="dx-pill" data-x="col">🎨 ${esc(DX.col)} <b>×</b></span>`:'');
+  // colores con algo en la pestaña actual (para ver qué corte se puede armar con un color)
+  const enTab=c=>DX.filtro==='todos' || c.estado===DX.filtro;
+  const cc={}; dxBase(true).forEach(c=>{ if(c.color && enTab(c)){ const x=cc[c.color] ||= {n:0,f:0}; x.n++; x.f+=c.falta; } });
+  if(DX.col && !cc[DX.col]) cc[DX.col]={n:0,f:0};
+  const colsOrd=Object.entries(cc).sort((a,b)=>(b[0]===DX.col)-(a[0]===DX.col) || b[1].n-a[1].n || b[1].f-a[1].f).slice(0,30);
+  $('dxCols').innerHTML=colsOrd.length?`<span class="lbl">🎨</span>`+colsOrd.map(([c,x])=>
+    `<button class="chip${c===DX.col?' active':''}" data-c="${encodeURIComponent(c)}">${esc(c)}<i>${x.n}</i></button>`).join(''):'';
+  const list=DX.filtro==='todos' ? items : items.filter(c=>c.estado===DX.filtro);
+  const info=`<div class="dx-info">Vendido en los últimos <b>${N}</b> días${DX.ext?' (+ local)':''} vs 📦 stock + 🚚 en camino · `+
+    `🔴 no llega a ${N} días · 🟡 queda poco (menos de ${N+DX.lead} d) · ordenado de lo que más falta a lo que menos</div>`;
+  if(!list.length){ $('dxBody').innerHTML=info+`<div class="dx-empty">${DX.filtro==='rojo'?'Nada que no alcance 👌':'Nada por acá.'}</div>`; return; }
+  const card=DX.view==='art'?dxArtCard:dxCard;
+  $('dxBody').innerHTML=info+list.slice(0,DX.max).map(card).join('')+
     (list.length>DX.max?`<button class="dx-more" id="dxMore">ver ${Math.min(60,list.length-DX.max)} más (de ${list.length-DX.max})</button>`:'');
 }
 function dxCard(c){
   const N=DX.N, k=c.titulo+'|'+c.color, open=DX.abierto===k;
-  const img=articleColorImage(c.titulo,[c.color]);
-  const thumb=img?`<img class="ct-img" src="${esc(img)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ct-img ph',textContent:'📦'}))">`:'<div class="ct-img ph">📦</div>';
   const q=c.quedan;
   const queda = q<0 ? `<span class="dx-neg">te faltan ~${fmt(-q)} u</span> para llegar a los ${N} días`
     : `en ${N} días te quedarían <span class="${c.estado==='verde'?'dx-bien':'dx-poco'}">~${fmt(q)} u</span>`+
@@ -2130,7 +2209,7 @@ function dxCard(c){
   const pct=Math.max(2, Math.min(100, c.dias/(2*N)*100));
   const malos=c.rows.filter(r=>r.estado==='rojo'||r.estado==='amarillo');
   let h=`<div class="dx-card ${c.estado}${open?' open':''}" data-k="${encodeURIComponent(k)}">
-    <div class="ct-head">${thumb}<div class="ct-main">
+    <div class="ct-head">${dxImg(c.titulo,[c.color])}<div class="ct-main">
       <div class="dx-top"><div class="ct-tit">${esc(c.titulo)} <span class="dx-col">· ${esc(c.color||'—')}</span></div>
         <div class="dx-dur ${c.estado}">${c.dias<1?'agotado':c.porTalles?'por talles':'dura '+dxDur(c.dias)}</div></div>
       <div class="dx-l">Vendiste <b>${fmt(c.vend)}</b> en ${N} días${c.trend>1?` · <span class="dx-up">↑ la última semana va más rápido</span>`:''}</div>
@@ -2139,21 +2218,74 @@ function dxCard(c){
       <div class="dx-bl"><span>hoy</span><span>${N} días</span><span>${2*N}</span></div>
       ${c.porTalles?`<div class="dx-l">En total te dura ${dxDur(c.dias)}, pero <b>${c.rows.filter(r=>r.estado==='rojo').map(r=>esc(r.talle)).join(' · ')}</b> no ${c.rows.filter(r=>r.estado==='rojo').length>1?'llegan':'llega'} a los ${N} días</div>`:''}
       ${c.salva?`<div class="dx-salva">🚚 llega gracias al corte en camino (solo con el stock: ${dxDur(c.diasStock)})</div>`:''}
-      ${malos.length?`<div class="dx-tal">Talles: ${malos.map(r=>`<span class="${r.estado}">${esc(r.talle||'—')} ${r.dias<1?'agotado':dxDur(r.dias).replace(' días','d')}</span>`).join('')}</div>`:''}
+      ${malos.length?`<div class="dx-tal">Talles: ${malos.map(r=>`<span class="${r.estado}">${esc(r.talle||'—')} ${dxDurC(r.dias)}</span>`).join('')}</div>`:''}
       ${c.estado!=='verde'&&c.cortar?`<div class="dx-cut">✂️ Para cubrir ${N} días después del taller: cortar ≈ <b>${fmt(c.cortar)} u</b></div>`:''}
     </div></div>`;
   if(open){
     h+=`<div class="ct-det"><div class="ct-gw"><table class="ct-grid dx-grid"><thead><tr><th>Talle</th><th>Vendió</th><th>📦</th><th>🚚</th><th>Dura</th><th>Cortar</th></tr></thead><tbody>`+
       c.rows.map(r=>`<tr><td>${esc(r.talle||'—')}</td><td>${fmt(r.vend)}</td><td class="${r.stock?'':'z'}">${fmt(r.stock)}</td><td class="${r.cam?'':'z'}">${r.cam?fmt(r.cam):'·'}</td>`+
-        `<td class="${r.estado==='quieto'?'z':r.estado}">${r.estado==='quieto'?'—':r.dias<1?'agotado':dxDur(r.dias).replace('~','').replace(' días','d')}</td><td class="${r.cortar?'':'z'}">${r.cortar?fmt(r.cortar):'·'}</td></tr>`).join('')+
+        `<td class="${r.estado==='quieto'?'z':r.estado}">${r.estado==='quieto'?'—':dxDurC(r.dias)}</td><td class="${r.cortar?'':'z'}">${r.cortar?fmt(r.cortar):'·'}</td></tr>`).join('')+
       `</tbody></table></div>
-      <button class="dx-ver" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">📊 Ver ${esc(c.titulo)} · ${esc(c.color)} en el análisis</button></div>`;
+      <div class="dx-btns"><button class="dx-ver" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">📊 Ver en el análisis</button>
+      ${DX.art?'':`<button class="dx-ver dx-solo" data-art="${encodeURIComponent(c.titulo)}">👕 Todos los colores de ${esc(c.titulo)}</button>`}</div></div>`;
   }
   return h+'</div>';
 }
+function dxArtCard(a){
+  const N=DX.N, open=DX.abierto==='A|'+a.titulo;
+  const malos=a.cols.filter(c=>c.estado!=='verde'), bien=a.cols.length-malos.length;
+  const badge=(a.nR?`<div class="r">🔴 ${a.nR} color${a.nR>1?'es':''}</div>`:'')+(a.nA?`<div class="a">🟡 ${a.nA} al borde</div>`:'')+
+    (!a.nR&&!a.nA?`<div class="v">🟢 bien</div>`:'');
+  const pct=Math.max(2, Math.min(100, a.dias/(2*N)*100));
+  let h=`<div class="dx-card ${a.estado}${open?' open':''}" data-a="${encodeURIComponent(a.titulo)}">
+    <div class="ct-head">${dxImg(a.titulo,a.cols.map(c=>c.color))}<div class="ct-main">
+      <div class="dx-top"><div class="ct-tit">${esc(a.titulo)}</div><div class="dx-badge">${badge}</div></div>
+      <div class="dx-l">Vendiste <b>${fmt(a.vend)}</b> en ${N} días · ${a.cols.length} color${a.cols.length>1?'es':''}</div>
+      <div class="dx-l">Tenés 📦 <b>${fmt(a.stock)}</b>${a.cam?` + 🚚 <b>${fmt(a.cam)}</b>`:''} → en total dura <b>${dxDur(a.dias)}</b></div>
+      <div class="dx-bar"><i class="${a.estado}" style="width:${pct}%"></i><em></em></div>
+      <div class="dx-bl"><span>hoy</span><span>${N} días</span><span>${2*N}</span></div>
+      ${a.falta>=1?`<div class="dx-l">Para llegar a los ${N} días te faltan <span class="dx-neg">~${fmt(Math.round(a.falta))} u</span> (contando color por color y talle por talle)</div>`:''}
+      ${malos.length?`<div class="dx-tal">${malos.map(c=>`<span class="${c.estado}">${esc(c.color||'—')} ${c.porTalles?'talles':dxDurC(c.dias)}</span>`).join('')}${bien?` <span style="color:var(--green)">+${bien} bien</span>`:''}</div>`:''}
+      ${a.cortar?`<div class="dx-cut">✂️ Colores 🔴🟡: cortar ≈ <b>${fmt(a.cortar)} u</b> para cubrir ${N} días después del taller</div>`:''}
+    </div></div>`;
+  if(open){
+    h+=`<div class="ct-det"><div class="ct-gw"><table class="ct-grid dx-grid"><thead><tr><th>Color</th><th>Vendió</th><th>📦</th><th>🚚</th><th>Dura</th><th>Cortar</th></tr></thead><tbody>`+
+      a.cols.map(c=>`<tr class="go" data-go="${encodeURIComponent(c.color)}"><td class="cl">${esc(c.color||'—')}</td><td>${fmt(c.vend)}</td><td class="${c.stock?'':'z'}">${fmt(c.stock)}</td><td class="${c.cam?'':'z'}">${c.cam?fmt(c.cam):'·'}</td>`+
+        `<td class="${c.estado}">${c.porTalles?'talles':dxDurC(c.dias)}</td><td class="${c.estado!=='verde'&&c.cortar?'':'z'}">${c.estado!=='verde'&&c.cortar?fmt(c.cortar):'·'}</td></tr>`).join('')+
+      `</tbody></table></div>
+      <div class="dx-btns"><button class="dx-ver dx-solo" data-art="${encodeURIComponent(a.titulo)}">🎨 Ver por color (con talles)</button>
+      <button class="dx-ver" data-art="${encodeURIComponent(a.titulo)}" data-col="">📊 Ver en el análisis</button></div></div>`;
+  }
+  return h+'</div>';
+}
+// Autocompletar: artículos (con foto y cuántos colores 🔴🟡) y colores
+function dxSugRender(){
+  const box=$('dxSug'), q=normTxt($('dxSearch').value).trim();
+  if(!q || !DX_LIST.length){ box.innerHTML=''; box.classList.remove('open'); return; }
+  const {tw,cw}=dxWords(q);
+  const arts={}, cols={};
+  for(const c of DX_LIST){
+    if(tw.length && dxOk(c.titulo,tw) && (!cw.length || dxOk(c.color,cw))){ const a=arts[c.titulo] ||= {r:0,y:0,f:0,cols:[]}; if(c.estado==='rojo')a.r++; if(c.estado==='amarillo')a.y++; a.f+=c.falta; a.cols.push(c.color); }
+    if(c.color && cw.length && dxOk(c.color,cw) && (!tw.length || dxOk(c.titulo,tw))){ const x=cols[c.color] ||= {r:0,y:0}; if(c.estado==='rojo')x.r++; if(c.estado==='amarillo')x.y++; }
+  }
+  const cnt=x=>(x.r?`<b style="color:var(--red)">🔴${x.r}</b> `:'')+(x.y?`<b style="color:var(--orange)">🟡${x.y}</b>`:'')||'🟢';
+  const items=[
+    ...Object.entries(arts).sort((a,b)=>b[1].r-a[1].r || b[1].f-a[1].f).slice(0,8).map(([t,a])=>{ const im=articleColorImage(t,a.cols);
+      return {tipo:'art',v:t,html:`${im?`<img src="${esc(im)}" loading="lazy">`:'<span class="ct-s-ph">👕</span>'}<span class="ct-s-t">${esc(t)}</span><span class="ct-s-c dx-s-c">${cnt(a)}</span>`}; }),
+    ...Object.entries(cols).sort((a,b)=>b[1].r-a[1].r || b[1].y-a[1].y).slice(0,5).map(([c,x])=>
+      ({tipo:'col',v:c,html:`<span class="ct-s-ph">🎨</span><span class="ct-s-t">Color <b>${esc(c)}</b></span><span class="ct-s-c dx-s-c">${cnt(x)}</span>`})),
+  ];
+  box.innerHTML=items.map((it,i)=>`<div class="ct-s" data-i="${i}">${it.html}</div>`).join('');
+  box.classList.toggle('open',items.length>0);
+  box.querySelectorAll('.ct-s').forEach(el=>{ el.onmousedown=e=>e.preventDefault(); el.onclick=()=>{
+    const it=items[+el.dataset.i];
+    if(it.tipo==='art'){ DX.art=it.v; DX.filtro='todos'; } else DX.col=it.v;
+    DX.q=''; $('dxSearch').value=''; DX.autoTodos=false; DX.abierto=null; DX.max=40;
+    box.classList.remove('open'); $('dxSearch').blur(); dxSync(); dxRender(); $('dxBody').scrollTop=0; }; });
+}
 function dxOpenModal(){
   $('moreMenu').classList.remove('open');
-  DX.filtro='rojo'; DX.q=''; DX.abierto=null; DX.max=40; $('dxSearch').value='';
+  Object.assign(DX,{filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false}); $('dxSearch').value='';
   $('dxModal').classList.add('open'); $('dxBody').scrollTop=0;
   dxRefresh();
 }
@@ -2161,27 +2293,48 @@ $('moreBtn').onclick=e=>{ e.stopPropagation(); $('moreMenu').classList.toggle('o
 document.addEventListener('click',e=>{ if(!e.target.closest('#moreMenu,#moreBtn')) $('moreMenu').classList.remove('open'); });
 $('dxOpen').onclick=dxOpenModal;
 $('dxClose').onclick=()=>$('dxModal').classList.remove('open');
-$('dxModal').onclick=e=>{ if(e.target===$('dxModal')) $('dxModal').classList.remove('open'); };
 $('dxDias').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; DX.N=+b.dataset.n; dxSave(); DX.max=40; dxRefresh(); };
+$('dxView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; DX.view=b.dataset.v; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; };
 document.querySelector('.dx-tl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
   DX.lead=Math.max(4, Math.min(40, DX.lead+(+b.dataset.d))); dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
 $('dxExt').onclick=()=>{ DX.ext=!DX.ext; dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
-$('dxFilt').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; DX.filtro=b.dataset.f; DX.max=40; dxSync(); dxRender(); $('dxBody').scrollTop=0; };
-$('dxSearch').oninput=()=>{ DX.q=$('dxSearch').value; DX.max=40; dxRender(); $('dxBody').scrollTop=0; };
-$('dxClr').onclick=()=>{ $('dxSearch').value=''; DX.q=''; dxRender(); };
+$('dxFilt').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; DX.filtro=b.dataset.f; DX.autoTodos=false; DX.max=40; dxSync(); dxRender(); $('dxBody').scrollTop=0; };
+$('dxCols').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const c=decodeURIComponent(b.dataset.c);
+  DX.col=DX.col===c?null:c; DX.abierto=null; DX.max=40; dxRender(); $('dxBody').scrollTop=0; };
+$('dxAct').onclick=e=>{ const p=e.target.closest('.dx-pill'); if(!p) return; DX[p.dataset.x]=null; DX.abierto=null; DX.max=40; dxRender(); };
+// Al escribir se ven TODOS los estados (de lo que más falta a lo que menos); al borrar vuelve a 🔴
+$('dxSearch').oninput=()=>{
+  DX.q=$('dxSearch').value; DX.max=40;
+  if(DX.q.trim() && DX.filtro==='rojo' && !DX.autoTodos){ DX.filtro='todos'; DX.autoTodos=true; }
+  if(!DX.q.trim() && DX.autoTodos){ DX.filtro='rojo'; DX.autoTodos=false; }
+  dxSync(); dxSugRender(); dxRender(); $('dxBody').scrollTop=0; };
+$('dxSearch').onfocus=dxSugRender;
+$('dxSearch').onblur=()=>setTimeout(()=>$('dxSug').classList.remove('open'),250);
+$('dxSearch').onkeydown=e=>{ if(e.key==='Enter'){ $('dxSug').classList.remove('open'); $('dxSearch').blur(); } };
+$('dxClr').onclick=()=>{ $('dxSearch').value=''; DX.q=''; if(DX.autoTodos){ DX.filtro='rojo'; DX.autoTodos=false; } dxSync(); dxSugRender(); dxRender(); };
 $('dxBody').onclick=e=>{
   const ver=e.target.closest('.dx-ver');
   if(ver){
-    const t=decodeURIComponent(ver.dataset.art), col=decodeURIComponent(ver.dataset.col);
+    const t=decodeURIComponent(ver.dataset.art);
+    if(ver.classList.contains('dx-solo')){   // quedarse acá: ese artículo, por color
+      DX.art=t; DX.view='color'; DX.filtro='todos'; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; return;
+    }
+    const col=decodeURIComponent(ver.dataset.col||'');
     state.articulos=[t]; _lastArtKey=t;                    // así el cambio de artículo no borra el color elegido
     state.colores=col?[col]:[]; state.colorModo='in'; syncColorHint();
     $('dxModal').classList.remove('open'); renderSelChips(); refresh(); window.scrollTo({top:0,behavior:'smooth'});
     return;
   }
+  const go=e.target.closest('tr.go');
+  if(go){   // vista por artículo → tocar un color = ese color con sus talles
+    const card=go.closest('.dx-card'), t=decodeURIComponent(card.dataset.a), c=decodeURIComponent(go.dataset.go);
+    DX.art=t; DX.view='color'; DX.filtro='todos'; DX.abierto=t+'|'+c; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; return;
+  }
   if(e.target.id==='dxMore'){ DX.max+=60; dxRender(); return; }
   if(e.target.closest('.ct-det')) return;
   const card=e.target.closest('.dx-card'); if(!card) return;
-  const k=decodeURIComponent(card.dataset.k); DX.abierto=DX.abierto===k?null:k; dxRender();
+  const k=card.dataset.a!=null ? 'A|'+decodeURIComponent(card.dataset.a) : decodeURIComponent(card.dataset.k);
+  DX.abierto=DX.abierto===k?null:k; dxRender();
 };
 
 // ── Botón ATRÁS del celular: cierra la ventana abierta; en la pantalla principal NO hace nada (ni sale ni toca filtros). Para salir: botón Home ──
@@ -2192,7 +2345,7 @@ $('dxBody').onclick=e=>{
   // Chrome ignora entradas creadas sin toque del usuario → se vuelve a armar al tocar
   document.addEventListener('pointerdown',armar,true);
   const cerrarAlgo=()=>{
-    const sug=$('ctSug'); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return; }
+    for(const sid of ['ctSug','dxSug']){ const sug=$(sid); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return; } }
     const mm=$('moreMenu'); if(mm&&mm.classList.contains('open')){ mm.classList.remove('open'); return; }
     for(const id of ['analisisModal','dxModal','ctModal','selModal']){
       const m=$(id); if(m&&m.classList.contains('open')){ if(id==='selModal') closeModal(); else m.classList.remove('open'); return; }
