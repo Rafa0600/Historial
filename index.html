@@ -339,7 +339,56 @@ body.picking{padding-bottom:130px;}
 .dx-grid tr.go{cursor:pointer;} .dx-grid tr.go:hover td{background:rgba(255,230,0,.06);}
 .dx-grid td.cl{text-align:left;font-family:'Space Grotesk',sans-serif;font-weight:600;}
 .dx-btns{display:flex;gap:8px;flex-wrap:wrap;}
-@media (max-width:600px){ #dxBody{grid-template-columns:1fr;} .dx-cfg{font-size:12.5px;} }   /* alto FIJO: el buscador no salta al cambiar la cantidad de resultados */
+.dx-tbtn{background:none;border:1px solid var(--border-bright);border-radius:9px;color:var(--text);font:inherit;font-size:13px;padding:5px 9px;cursor:pointer;margin-right:6px;}
+.dx-tbtn.on{border-color:var(--yellow);color:var(--yellow);}
+.dx-trow{display:flex;align-items:center;}
+.dx-now{font-family:'Space Mono',monospace;font-size:10.5px;color:var(--muted);margin:-4px 0 8px;cursor:pointer;}
+.dx-panel{background:var(--surface-2);border:1px solid var(--border-bright);border-radius:12px;padding:10px 12px;margin-bottom:9px;}
+.dx-panel[hidden]{display:none;}
+.dx-minbtn{width:100%;background:rgba(255,230,0,.08);border:1px solid var(--yellow);color:var(--yellow);border-radius:10px;padding:10px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-top:2px;}
+.dx-rg{display:inline-block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:rgba(255,230,0,.13);color:var(--yellow);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;}
+.dx-obj{font-size:13.5px;margin-top:5px;color:var(--yellow);}
+/* 🎯 Mínimos */
+.dxm-wrap{position:absolute;inset:0;background:var(--surface);z-index:20;display:none;flex-direction:column;}
+.dxm-wrap.open{display:flex;}
+.dxm-body{overflow-y:auto;padding:12px 14px 30px;flex:1;}
+.dxm-help{font-size:13px;color:var(--muted-2);line-height:1.45;margin-bottom:10px;}
+.dxm-form{background:var(--surface-2);border:1px solid var(--border-bright);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:9px;margin-bottom:14px;}
+.dxm-form label{font-size:12px;color:var(--muted-2);display:flex;flex-direction:column;gap:4px;}
+.dxm-form input{background:var(--surface);border:1px solid var(--border-bright);border-radius:9px;color:var(--text);font:inherit;font-size:15px;padding:9px 10px;}
+.dxm-row{display:flex;gap:8px;align-items:flex-end;}
+.dxm-row label{flex:1;min-width:0;}
+.dxm-form input{width:100%;box-sizing:border-box;min-width:0;}
+.dxm-go{background:var(--yellow);color:#1a1600;border:none;border-radius:10px;padding:11px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;}
+.dxm-msg{font-size:13px;min-height:16px;}
+.dxm-msg.err{color:var(--red);} .dxm-msg.ok{color:var(--green);}
+.dxm-it{display:flex;align-items:center;gap:8px;padding:10px 4px;border-bottom:1px solid var(--border);}
+.dxm-it .t{flex:1;min-width:0;font-size:14px;}
+.dxm-it .t small{display:block;color:var(--muted-2);font-size:12px;}
+.dxm-it .v{font-family:'Space Mono',monospace;font-weight:800;color:var(--yellow);font-size:13px;}
+.dxm-it button{background:none;border:1px solid var(--border-bright);border-radius:8px;color:var(--text);padding:6px 9px;cursor:pointer;font-size:14px;}
+@media (max-width:600px){
+  #dxBody{grid-template-columns:1fr;gap:7px;padding:8px 8px 20px;}
+  .dx-cfg{font-size:12.5px;}
+  #dxModal .modal-top{padding:8px 10px 6px;}
+  #dxModal .modal-top-row{margin-bottom:6px;}
+  #dxModal .modal-title{font-size:15px;}
+  #dxModal .sel-search{padding:8px 34px 8px 11px;font-size:14px;}
+  #dxModal .ct-filt{margin-top:6px;gap:5px;}
+  #dxModal .ct-filt .chip,.dx-cols .chip{font-size:11.5px;padding:4px 9px;}
+  .dx-cols{margin-top:6px;}
+  #dxBody .dx-card{padding:9px 10px;border-radius:10px;}
+  #dxBody .ct-head{gap:8px;}
+  #dxBody .ct-img{width:46px;height:46px;border-radius:7px;}
+  #dxBody .ct-tit{font-size:14px;}
+  .dx-dur{font-size:12px;} .dx-badge{font-size:11.5px;}
+  .dx-l{font-size:12.5px;margin-top:3px;line-height:1.35;}
+  .dx-bar{height:6px;margin:6px 0 2px;}
+  .dx-bl{display:none;}
+  .dx-tal{font-size:12px;margin-top:4px;} .dx-tal span{font-size:11px;padding:1px 6px;}
+  .dx-cut,.dx-obj{font-size:12.5px;margin-top:4px;} .dx-salva{font-size:12px;}
+  .dx-grid{font-size:11px;} .dx-ver{font-size:12.5px;padding:7px 10px;}
+}   /* alto FIJO: el buscador no salta al cambiar la cantidad de resultados */
 .ct-sw{position:relative;}
 .ct-sw .sel-search:focus{border-color:var(--orange);}
 .ct-clr{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;padding:4px 8px;}
@@ -713,21 +762,25 @@ body.picking{padding-bottom:130px;}
 
 <!-- 🩺 ¿QUÉ ME VA A FALTAR? (ventas de los últimos N días vs stock + en camino) -->
 <div class="modal" id="dxModal">
-  <div class="modal-sheet dx-sheet">
+  <div class="modal-sheet dx-sheet" style="position:relative">
     <div class="modal-top">
       <div class="modal-top-row">
         <div class="modal-title">🩺 ¿Qué me va a faltar?</div>
-        <button class="modal-x" id="dxClose">×</button>
+        <div class="dx-trow"><button class="dx-tbtn" id="dxViewBtn" title="Ver por color o por artículo">🎨 Color</button><button class="dx-tbtn" id="dxGear" title="Opciones">⋮</button><button class="modal-x" id="dxClose">×</button></div>
       </div>
-      <div class="dx-cfg">
-        <div class="dx-seg dx-view" id="dxView"><button data-v="color">🎨 Por color</button><button data-v="art">👕 Por artículo</button></div>
-        <span>vendido en</span>
-        <div class="dx-seg" id="dxDias"><button data-n="15">15</button><button data-n="30">30</button><button data-n="45">45</button><button data-n="60">60</button></div>
-        <span>días</span>
-      </div>
-      <div class="dx-cfg">
-        <span class="dx-tl">Taller <button data-d="-2">−</button><b id="dxLead">14</b><button data-d="2">+</button> días</span>
-        <button class="chip" id="dxExt" title="Sumar las ventas que se cargan a mano en la hoja ingresos (Local / TN)">＋ Ventas del local</button>
+      <div class="dx-now" id="dxNow"></div>
+      <div class="dx-panel" id="dxPanel" hidden>
+        <div class="dx-cfg">
+          <span>Vendido en</span>
+          <div class="dx-seg" id="dxDias"><button data-n="15">15</button><button data-n="30">30</button><button data-n="45">45</button><button data-n="60">60</button></div>
+          <span>días</span>
+        </div>
+        <div class="dx-cfg">
+          <span class="dx-tl">Taller <button data-d="-2">−</button><b id="dxLead">14</b><button data-d="2">+</button> días</span>
+          <button class="chip" id="dxExt" title="Sumar las ventas que se cargan a mano en la hoja ingresos (Local / TN)">＋ Ventas del local</button>
+        </div>
+        <button class="dx-minbtn" id="dxMinBtn">🎯 Mínimos por artículo / color</button>
+        <div class="dx-info" id="dxInfo" style="margin-top:8px"></div>
       </div>
       <div class="ct-sw"><input class="sel-search" id="dxSearch" placeholder="Buscar artículo o color… (ej: top, negro)" autocomplete="off">
         <button class="ct-clr" id="dxClr" title="borrar">×</button>
@@ -742,6 +795,26 @@ body.picking{padding-bottom:130px;}
       <div class="dx-cols" id="dxCols"></div>
     </div>
     <div class="modal-body" id="dxBody"></div>
+    <div class="dxm-wrap" id="dxmWrap">
+      <div class="modal-top"><div class="modal-top-row" style="margin-bottom:0">
+        <div class="modal-title">🎯 Mínimos</div><button class="modal-x" id="dxmClose">×</button></div></div>
+      <div class="dxm-body">
+        <div class="dxm-help">Para los colores esenciales: que el stock + lo que viene alcance para <b>X días</b> (ej. 120 = 4 meses) o que haya <b>X unidades</b> como mínimo. Se guarda en la nube: lo ves y lo editás desde cualquier celular. Guardar pide la clave de las apps.</div>
+        <div class="dxm-form">
+          <label>Artículo <input id="dxmArt" list="dxmArts" placeholder="vacío = TODOS los artículos" autocomplete="off"></label>
+          <label>Color <input id="dxmCol" list="dxmCols" placeholder="vacío = todos los colores" autocomplete="off"></label>
+          <div class="dxm-row">
+            <label>Días que tiene que cubrir <input id="dxmDias" type="number" inputmode="numeric" min="0" placeholder="ej. 120"></label>
+            <label>o mínimo de unidades <input id="dxmUni" type="number" inputmode="numeric" min="0" placeholder="ej. 500"></label>
+          </div>
+          <label id="dxmClaveL" hidden>🔒 Clave de las apps <input id="dxmClave" type="password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+          <button class="dxm-go" id="dxmSave">Guardar mínimo</button>
+          <div class="dxm-msg" id="dxmMsg"></div>
+        </div>
+        <div id="dxmList"></div>
+      </div>
+      <datalist id="dxmArts"></datalist><datalist id="dxmCols"></datalist>
+    </div>
   </div>
 </div>
 
@@ -2055,7 +2128,7 @@ if ('serviceWorker' in navigator) {
 const DX={N:30, lead:14, ext:true, view:'color', filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false};
 try{ Object.assign(DX, JSON.parse(localStorage.getItem('dx_cfg_v1')||'{}')); }catch(e){}
 const dxSave=()=>{ try{ localStorage.setItem('dx_cfg_v1', JSON.stringify({N:DX.N, lead:DX.lead, ext:DX.ext, view:DX.view})); }catch(e){} };
-let DX_PROD=null, DX_PACKS=new Set(), DX_REPO={}, DX_LIST=[];
+let DX_PROD=null, DX_PACKS=new Set(), DX_REPO={}, DX_LIST=[], DX_MIN=null;
 const DX_RANK={rojo:3,amarillo:2,verde:1};
 async function dxLoad(){
   if(!DX_PROD){
@@ -2067,6 +2140,7 @@ async function dxLoad(){
     DX_PROD=(st.products||[]).filter(p=>p.codigo && p.codigo!=='CODIGO').map(p=>({sku:String(p.codigo),
       titulo:(p.titulo||p.articulo||'').trim(), color:(p.color||'').trim(), talle:(p.talle||'').trim(), stock:+(p.stock||0)}));
   }
+  if(!DX_MIN) await dxMinLoad();
   if(!DX_REPO[DX.N]){
     const hoy=todayISO();
     const q=new URLSearchParams({desde:addDays(hoy,-DX.N), desde7:addDays(hoy,-7), corteDesde:hoy, pendDesde:hoy});
@@ -2082,7 +2156,8 @@ function dxCalc(){
   if(DX.ext) (R.ext||[]).forEach(x=>ext[x.sku]=x);
   EN_CAMINO.forEach(r=>{ cam[r.sku]=(cam[r.sku]||0)+r.u; });
   const minColor=Math.max(3, Math.round(N/6));     // menos que esto en N días = poca venta, no se analiza
-  const estadoDe=d=> d<N ? 'rojo' : d<N+lead ? 'amarillo' : 'verde';
+  // Estado según unidades: hay (stock+camino) vs objetivo T (lo que se vende en N días, o el mínimo que puso Rafael)
+  const estU=(hay,T,rate)=> hay<T-0.01 ? 'rojo' : hay<T+rate*lead ? 'amarillo' : 'verde';
   const cols={};
   for(const p of DX_PROD){
     if(!p.titulo || DX_PACKS.has(p.sku)) continue;
@@ -2097,28 +2172,34 @@ function dxCalc(){
   for(const c of Object.values(cols)){
     const T=f=>c.rows.reduce((s,r)=>s+r[f],0);
     c.stock=T('stock'); c.cam=T('cam'); c.vend=T('vend'); c.vend7=T('vend7');
-    if(c.vend<minColor) continue;
+    const regla=dxRegla(c.titulo,c.color), Hd=Math.max(N, regla&&regla.dias||0), U=regla&&regla.unidades||0;
+    if(c.vend<minColor && !U) continue;
+    if(!c.vend && !c.stock && !c.cam && !U) continue;
     const rN=c.vend/N, r7=c.vend7/7;
-    c.trend=(N>7 && c.vend7>=5 && r7>rN*1.15) ? Math.min(3, r7/rN) : 1;
+    c.trend=(N>7 && c.vend7>=5 && rN>0 && r7>rN*1.15) ? Math.min(3, r7/rN) : 1;
     c.rate=rN*c.trend;
-    c.dias=(c.stock+c.cam)/c.rate; c.diasStock=c.stock/c.rate;
-    c.quedan=Math.round(c.stock+c.cam-c.rate*N);           // lo que quedaría dentro de N días
+    const hay=c.stock+c.cam;
+    c.dias=c.rate>0 ? hay/c.rate : Infinity; c.diasStock=c.rate>0 ? c.stock/c.rate : Infinity;
+    c.regla=regla; c.obj=Hd; c.T=Math.max(c.rate*Hd, U);
+    c.quedan=Math.round(hay-c.rate*N);                     // lo que quedaría dentro de N días
     for(const r of c.rows){
       r.rate=(r.vend/N)*c.trend;
       r.dias=r.rate>0 ? (r.stock+r.cam)/r.rate : Infinity;
-      r.estado=r.vend<2 ? 'quieto' : estadoDe(r.dias);
-      r.cortar=r.estado==='quieto' ? 0 : Math.max(0, Math.ceil(r.rate*(lead+N)-r.stock-r.cam));
+      r.T=Math.max(r.rate*Hd, U*(c.vend ? r.vend/c.vend : 1/c.rows.length));
+      r.estado=(r.vend<2 && !U) ? 'quieto' : estU(r.stock+r.cam, r.T, r.rate);
+      r.cortar=r.estado==='quieto' ? 0 : Math.max(0, Math.ceil(r.T+r.rate*lead-r.stock-r.cam));
     }
     c.rows.sort((a,b)=>talleOrder(a.talle)-talleOrder(b.talle));
-    const crit=c.rows.filter(r=>r.estado==='rojo'), critVend=crit.reduce((s,r)=>s+r.vend,0), share=critVend/c.vend;
-    let est=estadoDe(c.dias);
+    const crit=c.rows.filter(r=>r.estado==='rojo'), critVend=crit.reduce((s,r)=>s+r.vend,0), share=c.vend?critVend/c.vend:0;
+    const estTot=estU(hay, c.T, c.rate);
+    let est=estTot;
     if(share>=0.35 && critVend>=2*minColor) est='rojo';
     else if(share>=0.12 && critVend>=minColor && est==='verde') est='amarillo';
     c.estado=est;
-    c.porTalles=DX_RANK[est]>DX_RANK[estadoDe(c.dias)];   // el total alcanza, pero talles que se venden mucho no
+    c.porTalles=DX_RANK[est]>DX_RANK[estTot];   // el total alcanza, pero talles que se venden mucho no
     c.cortar=c.rows.reduce((s,r)=>s+r.cortar,0);
-    c.falta=c.rows.reduce((s,r)=>s+Math.max(0, r.rate*N-r.stock-r.cam),0);   // u que faltan, talle por talle, para llegar a N días
-    c.salva=c.diasStock<N && c.dias>=N;                     // sin el corte en camino no llegaba
+    c.falta=c.rows.reduce((s,r)=>s+Math.max(0, r.T-r.stock-r.cam),0);   // u que faltan, talle por talle, para llegar al objetivo
+    c.salva=c.stock<c.T && hay>=c.T;                        // sin el corte en camino no llegaba
     out.push(c);
   }
   // 🔴 primero lo que más falta (en unidades: arriba lo que más se vende); el resto, lo que menos dura
@@ -2130,6 +2211,11 @@ const dxDurC=d=>!isFinite(d)?'∞':d<1?'agotado':d>=365?'+1 año':Math.round(d)+
 const dxImg=(t,cols)=>{ const img=articleColorImage(t,cols);
   return img?`<img class="ct-img" src="${esc(img)}" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'ct-img ph',textContent:'📦'}))">`:'<div class="ct-img ph">📦</div>'; };
 function dxSync(){
+  $('dxViewBtn').textContent=DX.view==='art'?'👕 Artículo':'🎨 Color';
+  const nMin=(DX_MIN||[]).length;
+  $('dxNow').textContent=`${DX.N} días · taller ${DX.lead} d${DX.ext?' · + local':''}${nMin?` · 🎯 ${nMin} mínimo${nMin>1?'s':''}`:''}  ⋮ cambiar`;
+  $('dxMinBtn').textContent=`🎯 Mínimos por artículo / color${nMin?` (${nMin})`:''}`;
+  $('dxGear').classList.toggle('on', !$('dxPanel').hidden);
   document.querySelectorAll('#dxDias button').forEach(b=>b.classList.toggle('on', +b.dataset.n===DX.N));
   document.querySelectorAll('#dxView button').forEach(b=>b.classList.toggle('on', b.dataset.v===DX.view));
   $('dxLead').textContent=DX.lead;
@@ -2138,7 +2224,7 @@ function dxSync(){
 }
 async function dxRefresh(){
   dxSync();
-  if(!DX_REPO[DX.N] || !DX_PROD){
+  if(!DX_REPO[DX.N] || !DX_PROD || !DX_MIN){
     $('dxBody').innerHTML='<div class="dx-empty">Calculando…</div>';
     try{ await dxLoad(); }catch(e){ $('dxBody').innerHTML=`<div class="dx-empty">No se pudo cargar: ${esc(e.message||e)}</div>`; return; }
   }
@@ -2193,8 +2279,9 @@ function dxRender(){
   $('dxCols').innerHTML=colsOrd.length?`<span class="lbl">🎨</span>`+colsOrd.map(([c,x])=>
     `<button class="chip${c===DX.col?' active':''}" data-c="${encodeURIComponent(c)}">${esc(c)}<i>${x.n}</i></button>`).join(''):'';
   const list=DX.filtro==='todos' ? items : items.filter(c=>c.estado===DX.filtro);
-  const info=`<div class="dx-info">Vendido en los últimos <b>${N}</b> días${DX.ext?' (+ local)':''} vs 📦 stock + 🚚 en camino · `+
-    `🔴 no llega a ${N} días · 🟡 queda poco (menos de ${N+DX.lead} d) · ordenado de lo que más falta a lo que menos</div>`;
+  $('dxInfo').innerHTML=`Vendido en los últimos <b>${N}</b> días${DX.ext?' (+ local)':''} vs 📦 stock + 🚚 en camino · `+
+    `🔴 no llega a ${N} días (o al mínimo 🎯) · 🟡 queda poco (menos de ${N+DX.lead} d) · ordenado de lo que más falta a lo que menos`;
+  const info='';
   if(!list.length){ $('dxBody').innerHTML=info+`<div class="dx-empty">${DX.filtro==='rojo'?'Nada que no alcance 👌':'Nada por acá.'}</div>`; return; }
   const card=DX.view==='art'?dxArtCard:dxCard;
   $('dxBody').innerHTML=info+list.slice(0,DX.max).map(card).join('')+
@@ -2206,20 +2293,21 @@ function dxCard(c){
   const queda = q<0 ? `<span class="dx-neg">te faltan ~${fmt(-q)} u</span> para llegar a los ${N} días`
     : `en ${N} días te quedarían <span class="${c.estado==='verde'?'dx-bien':'dx-poco'}">~${fmt(q)} u</span>`+
       (c.estado==='amarillo'?` (eso se vende en ~${Math.max(1,Math.round(q/c.rate))} días)`:'');
-  const pct=Math.max(2, Math.min(100, c.dias/(2*N)*100));
+  const pct=Math.max(2, Math.min(100, c.dias/(2*c.obj)*100));   // la rayita del medio = el objetivo (N días o el mínimo)
   const malos=c.rows.filter(r=>r.estado==='rojo'||r.estado==='amarillo');
   let h=`<div class="dx-card ${c.estado}${open?' open':''}" data-k="${encodeURIComponent(k)}">
     <div class="ct-head">${dxImg(c.titulo,[c.color])}<div class="ct-main">
-      <div class="dx-top"><div class="ct-tit">${esc(c.titulo)} <span class="dx-col">· ${esc(c.color||'—')}</span></div>
+      <div class="dx-top"><div class="ct-tit">${esc(c.titulo)} <span class="dx-col">· ${esc(c.color||'—')}</span>${c.regla?'<span class="dx-rg">🎯</span>':''}</div>
         <div class="dx-dur ${c.estado}">${c.dias<1?'agotado':c.porTalles?'por talles':'dura '+dxDur(c.dias)}</div></div>
       <div class="dx-l">Vendiste <b>${fmt(c.vend)}</b> en ${N} días${c.trend>1?` · <span class="dx-up">↑ la última semana va más rápido</span>`:''}</div>
-      <div class="dx-l">Tenés 📦 <b>${fmt(c.stock)}</b>${c.cam?` + 🚚 <b>${fmt(c.cam)}</b>`:''} → ${queda}</div>
+      <div class="dx-l">Tenés 📦 <b>${fmt(c.stock)}</b>${c.cam?` + 🚚 <b>${fmt(c.cam)}</b>`:''}${c.regla?'':` → ${queda}`}</div>
+      ${c.regla?`<div class="dx-obj">🎯 Mínimo ${dxReglaTxt(c.regla)}: necesitás ~${fmt(Math.round(c.T))} u → ${c.stock+c.cam>=c.T?`<span class="dx-bien">cubierto (sobran ~${fmt(Math.round(c.stock+c.cam-c.T))})</span>`:`<span class="dx-neg">faltan ~${fmt(Math.round(c.T-c.stock-c.cam))} u</span>`}</div>`:''}
       <div class="dx-bar"><i class="${c.estado}" style="width:${pct}%"></i><em></em></div>
-      <div class="dx-bl"><span>hoy</span><span>${N} días</span><span>${2*N}</span></div>
+      <div class="dx-bl"><span>hoy</span><span>${c.obj} días</span><span>${2*c.obj}</span></div>
       ${c.porTalles?`<div class="dx-l">En total te dura ${dxDur(c.dias)}, pero <b>${c.rows.filter(r=>r.estado==='rojo').map(r=>esc(r.talle)).join(' · ')}</b> no ${c.rows.filter(r=>r.estado==='rojo').length>1?'llegan':'llega'} a los ${N} días</div>`:''}
       ${c.salva?`<div class="dx-salva">🚚 llega gracias al corte en camino (solo con el stock: ${dxDur(c.diasStock)})</div>`:''}
       ${malos.length?`<div class="dx-tal">Talles: ${malos.map(r=>`<span class="${r.estado}">${esc(r.talle||'—')} ${dxDurC(r.dias)}</span>`).join('')}</div>`:''}
-      ${c.estado!=='verde'&&c.cortar?`<div class="dx-cut">✂️ Para cubrir ${N} días después del taller: cortar ≈ <b>${fmt(c.cortar)} u</b></div>`:''}
+      ${c.estado!=='verde'&&c.cortar?`<div class="dx-cut">✂️ ${c.regla?'Para llegar al mínimo':`Para cubrir ${N} días`} después del taller: cortar ≈ <b>${fmt(c.cortar)} u</b></div>`:''}
     </div></div>`;
   if(open){
     h+=`<div class="ct-det"><div class="ct-gw"><table class="ct-grid dx-grid"><thead><tr><th>Talle</th><th>Vendió</th><th>📦</th><th>🚚</th><th>Dura</th><th>Cortar</th></tr></thead><tbody>`+
@@ -2227,7 +2315,8 @@ function dxCard(c){
         `<td class="${r.estado==='quieto'?'z':r.estado}">${r.estado==='quieto'?'—':dxDurC(r.dias)}</td><td class="${r.cortar?'':'z'}">${r.cortar?fmt(r.cortar):'·'}</td></tr>`).join('')+
       `</tbody></table></div>
       <div class="dx-btns"><button class="dx-ver" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">📊 Ver en el análisis</button>
-      ${DX.art?'':`<button class="dx-ver dx-solo" data-art="${encodeURIComponent(c.titulo)}">👕 Todos los colores de ${esc(c.titulo)}</button>`}</div></div>`;
+      ${DX.art?'':`<button class="dx-ver dx-solo" data-art="${encodeURIComponent(c.titulo)}">👕 Todos los colores</button>`}
+      <button class="dx-ver dx-min" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">🎯 ${c.regla?'Cambiar mínimo':'Poner mínimo'}</button></div></div>`;
   }
   return h+'</div>';
 }
@@ -2254,7 +2343,8 @@ function dxArtCard(a){
         `<td class="${c.estado}">${c.porTalles?'talles':dxDurC(c.dias)}</td><td class="${c.estado!=='verde'&&c.cortar?'':'z'}">${c.estado!=='verde'&&c.cortar?fmt(c.cortar):'·'}</td></tr>`).join('')+
       `</tbody></table></div>
       <div class="dx-btns"><button class="dx-ver dx-solo" data-art="${encodeURIComponent(a.titulo)}">🎨 Ver por color (con talles)</button>
-      <button class="dx-ver" data-art="${encodeURIComponent(a.titulo)}" data-col="">📊 Ver en el análisis</button></div></div>`;
+      <button class="dx-ver" data-art="${encodeURIComponent(a.titulo)}" data-col="">📊 Ver en el análisis</button>
+      <button class="dx-ver dx-min" data-art="${encodeURIComponent(a.titulo)}" data-col="">🎯 Mínimo del artículo</button></div></div>`;
   }
   return h+'</div>';
 }
@@ -2286,6 +2376,7 @@ function dxSugRender(){
 function dxOpenModal(){
   $('moreMenu').classList.remove('open');
   Object.assign(DX,{filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false}); $('dxSearch').value='';
+  $('dxPanel').hidden=true; $('dxmWrap').classList.remove('open'); DX_MIN=null;   // los mínimos se releen (pudieron cambiarlos desde otro celu)
   $('dxModal').classList.add('open'); $('dxBody').scrollTop=0;
   dxRefresh();
 }
@@ -2294,7 +2385,10 @@ document.addEventListener('click',e=>{ if(!e.target.closest('#moreMenu,#moreBtn'
 $('dxOpen').onclick=dxOpenModal;
 $('dxClose').onclick=()=>$('dxModal').classList.remove('open');
 $('dxDias').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; DX.N=+b.dataset.n; dxSave(); DX.max=40; dxRefresh(); };
-$('dxView').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; DX.view=b.dataset.v; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; };
+$('dxViewBtn').onclick=()=>{ DX.view=DX.view==='art'?'color':'art'; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; };
+const dxPanelToggle=()=>{ $('dxPanel').hidden=!$('dxPanel').hidden; dxSync(); };
+$('dxGear').onclick=dxPanelToggle; $('dxNow').onclick=dxPanelToggle;
+$('dxMinBtn').onclick=()=>dxMinOpen('','');
 document.querySelector('.dx-tl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
   DX.lead=Math.max(4, Math.min(40, DX.lead+(+b.dataset.d))); dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
 $('dxExt').onclick=()=>{ DX.ext=!DX.ext; dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
@@ -2316,6 +2410,7 @@ $('dxBody').onclick=e=>{
   const ver=e.target.closest('.dx-ver');
   if(ver){
     const t=decodeURIComponent(ver.dataset.art);
+    if(ver.classList.contains('dx-min')){ dxMinOpen(t, decodeURIComponent(ver.dataset.col||'')); return; }
     if(ver.classList.contains('dx-solo')){   // quedarse acá: ese artículo, por color
       DX.art=t; DX.view='color'; DX.filtro='todos'; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; return;
     }
@@ -2337,6 +2432,67 @@ $('dxBody').onclick=e=>{
   DX.abierto=DX.abierto===k?null:k; dxRender();
 };
 
+// ── 🎯 MÍNIMOS (en la nube: worker /minimos; editar pide la clave de las apps) ──
+const DX_CLAVE_LS='mikra_clave_stock';   // la misma que Pedidos / Control de Stock (mismo sitio → ya está guardada)
+async function dxMinLoad(){
+  try{ const r=await fetch(WORKER_URL+'/minimos').then(r=>r.json()); DX_MIN=r.reglas||[]; }catch(e){ DX_MIN=DX_MIN||[]; }
+}
+const dxN=t=>normTxt(t).trim();
+function dxRegla(t,c){
+  if(!DX_MIN||!DX_MIN.length) return null;
+  const T=dxN(t), C=dxN(c);
+  return DX_MIN.find(r=>dxN(r.articulo)===T && dxN(r.color)===C)
+      || DX_MIN.find(r=>dxN(r.articulo)===T && !r.color)
+      || DX_MIN.find(r=>!r.articulo && dxN(r.color)===C) || null;
+}
+const dxReglaTxt=r=>[r.dias?`${r.dias} días`:'', r.unidades?`${fmt(r.unidades)} u`:''].filter(Boolean).join(' / ');
+function dxMinOpen(art,col){
+  $('dxmArt').value=art||''; $('dxmCol').value=col||'';
+  const ya=DX_MIN&&DX_MIN.find(r=>dxN(r.articulo)===dxN(art)&&dxN(r.color)===dxN(col));
+  $('dxmDias').value=ya&&ya.dias||''; $('dxmUni').value=ya&&ya.unidades||'';
+  $('dxmMsg').textContent=''; $('dxmMsg').className='dxm-msg';
+  $('dxmClaveL').hidden=!!localStorage.getItem(DX_CLAVE_LS);
+  $('dxmArts').innerHTML=[...new Set((DX_PROD||[]).map(p=>p.titulo).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join('');
+  $('dxmCols').innerHTML=[...new Set((DX_PROD||[]).map(p=>p.color).filter(Boolean))].sort().map(t=>`<option value="${esc(t)}">`).join('');
+  dxMinList(); $('dxmWrap').classList.add('open');
+}
+function dxMinList(){
+  const L=DX_MIN||[];
+  $('dxmList').innerHTML=!L.length?'<div class="dxm-help">Todavía no hay mínimos.</div>':
+    `<div class="dxm-help" style="margin:0 0 4px">Guardados (${L.length})</div>`+L.map(r=>`<div class="dxm-it">
+      <div class="t">${r.articulo?esc(r.articulo):'<i>Todos los artículos</i>'}<small>${r.color?'🎨 '+esc(r.color):'todos los colores'}</small></div>
+      <span class="v">${dxReglaTxt(r)}</span>
+      <button data-ed="${r.id}" title="editar">✎</button><button data-del="${r.id}" title="borrar">🗑</button></div>`).join('');
+}
+async function dxMinPost(body){
+  const clave=($('dxmClave').value||'').trim() || localStorage.getItem(DX_CLAVE_LS) || '';
+  if(!clave){ $('dxmClaveL').hidden=false; $('dxmClave').focus(); throw new Error('Poné la clave de las apps'); }
+  const r=await fetch(WORKER_URL+'/minimos',{method:'POST',headers:{'Content-Type':'application/json','X-Clave':clave},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){ localStorage.removeItem(DX_CLAVE_LS); $('dxmClaveL').hidden=false; $('dxmClave').value=''; $('dxmClave').focus(); throw new Error('❌ Esa clave no es'); }
+  if(!r.ok) throw new Error(d.error||('error '+r.status));
+  try{ localStorage.setItem(DX_CLAVE_LS, clave); }catch(e){}
+  $('dxmClaveL').hidden=true; $('dxmClave').value='';
+  DX_MIN=d.reglas||[];
+}
+async function dxMinDo(body, okTxt){
+  const m=$('dxmMsg'); m.className='dxm-msg'; m.textContent='Guardando…';
+  try{ await dxMinPost(body); m.className='dxm-msg ok'; m.textContent=okTxt; dxMinList(); DX_LIST=dxCalc(); dxSync(); dxRender(); }
+  catch(e){ m.className='dxm-msg err'; m.textContent=e.message||String(e); }
+}
+$('dxmSave').onclick=()=>{
+  const art=$('dxmArt').value.trim(), col=$('dxmCol').value.trim(), dias=+$('dxmDias').value||0, uni=+$('dxmUni').value||0;
+  if(!art && !col){ $('dxmMsg').className='dxm-msg err'; $('dxmMsg').textContent='Elegí un artículo o un color'; return; }
+  if(!dias && !uni){ $('dxmMsg').className='dxm-msg err'; $('dxmMsg').textContent='Poné días o unidades'; return; }
+  dxMinDo({accion:'guardar', articulo:art, color:col, dias, unidades:uni}, '✅ Guardado');
+};
+$('dxmList').onclick=e=>{
+  const ed=e.target.closest('[data-ed]'), del=e.target.closest('[data-del]');
+  if(ed){ const r=DX_MIN.find(x=>x.id==ed.dataset.ed); if(r) dxMinOpen(r.articulo,r.color); $('dxmWrap').querySelector('.dxm-body').scrollTop=0; }
+  if(del){ const r=DX_MIN.find(x=>x.id==del.dataset.del); if(r && confirm(`¿Borrar el mínimo de ${r.articulo||'todos los artículos'} ${r.color?'· '+r.color:''}?`)) dxMinDo({accion:'borrar', id:r.id}, '🗑 Borrado'); }
+};
+$('dxmClose').onclick=()=>$('dxmWrap').classList.remove('open');
+
 // ── Botón ATRÁS del celular: cierra la ventana abierta; en la pantalla principal NO hace nada (ni sale ni toca filtros). Para salir: botón Home ──
 (function(){
   const GUARD={g:'mikra-root'};
@@ -2347,6 +2503,8 @@ $('dxBody').onclick=e=>{
   const cerrarAlgo=()=>{
     for(const sid of ['ctSug','dxSug']){ const sug=$(sid); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return; } }
     const mm=$('moreMenu'); if(mm&&mm.classList.contains('open')){ mm.classList.remove('open'); return; }
+    const dm=$('dxmWrap'); if(dm&&dm.classList.contains('open')){ dm.classList.remove('open'); return; }
+    const dp=$('dxPanel'); if(dp&&!dp.hidden&&$('dxModal').classList.contains('open')){ dp.hidden=true; dxSync(); return; }
     for(const id of ['analisisModal','dxModal','ctModal','selModal']){
       const m=$(id); if(m&&m.classList.contains('open')){ if(id==='selModal') closeModal(); else m.classList.remove('open'); return; }
     }
