@@ -349,6 +349,29 @@ body.picking{padding-bottom:130px;}
 .dx-rg{display:inline-block;font-family:'Space Mono',monospace;font-size:11px;font-weight:700;background:rgba(255,230,0,.13);color:var(--yellow);border-radius:6px;padding:1px 6px;margin-left:4px;vertical-align:middle;}
 .dx-obj{font-size:13.5px;margin-top:5px;color:var(--yellow);}
 /* 🎯 Mínimos */
+.dx-telbtn{margin-top:8px;}
+.dx-tels .chip.active{border-color:#7dd3fc;background:#7dd3fc;color:#04202c;}
+.dx-pill.tel{background:rgba(125,211,252,.12);border-color:#7dd3fc;color:#7dd3fc;}
+.dxt-telas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.dxt-telas .chip{font-family:inherit;font-size:13.5px;}
+.dxt-telas .chip i{font-style:normal;font-family:'Space Mono',monospace;font-size:11px;opacity:.75;margin-left:4px;}
+.dxt-telas .chip.active{border-color:#7dd3fc;background:#7dd3fc;color:#04202c;font-weight:700;}
+.dxt-telas .chip.ed{border-style:dashed;}
+.dxt-bar{display:flex;gap:8px;align-items:center;margin:6px 0 4px;}
+.dxt-bar .sel-search{flex:1;min-width:0;margin:0;}
+.dxt-bar .dx-seg button{font-family:inherit;font-size:12.5px;white-space:nowrap;}
+.dxt-it{border-bottom:1px solid var(--border);}
+.dxt-row{display:flex;align-items:center;gap:10px;padding:8px 2px;cursor:pointer;}
+.dxt-row .ct-img{width:42px;height:42px;border-radius:7px;}
+.dxt-row .t{flex:1;min-width:0;font-size:14px;font-weight:600;}
+.dxt-row .t small{display:block;font-weight:400;color:var(--muted-2);font-size:12px;}
+.dxt-tag{flex:0 0 auto;font-size:12.5px;font-weight:700;color:#7dd3fc;border:1px solid rgba(125,211,252,.5);border-radius:999px;padding:3px 9px;max-width:42%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.dxt-tag.no{color:var(--muted);border-color:var(--border-bright);font-weight:400;}
+.dxt-pick{display:flex;flex-wrap:wrap;gap:6px;padding:2px 2px 12px 52px;}
+.dxt-pick .chip{font-family:inherit;font-size:14px;padding:7px 12px;}
+.dxt-pick .chip.active{border-color:#7dd3fc;background:#7dd3fc;color:#04202c;font-weight:700;}
+.dxt-it.open{background:var(--surface-2);border-radius:10px;}
+.dxt-bulk{width:100%;margin:4px 0 6px;background:none;border:1px dashed #7dd3fc;color:#7dd3fc;border-radius:10px;padding:9px;font:inherit;font-size:13.5px;cursor:pointer;}
 .dxm-wrap{position:absolute;inset:0;background:var(--surface);z-index:20;display:none;flex-direction:column;}
 .dxm-wrap.open{display:flex;}
 .dxm-body{overflow-y:auto;padding:12px 14px 30px;flex:1;}
@@ -784,12 +807,14 @@ body.picking{padding-bottom:130px;}
           <button class="chip" id="dxExt" title="Sumar las ventas que se cargan a mano en la hoja ingresos (Local / TN)">＋ Ventas del local</button>
         </div>
         <button class="dx-minbtn" id="dxMinBtn">🎯 Mínimos por artículo / color</button>
+        <button class="dx-minbtn dx-telbtn" id="dxTelBtn">🧵 Telas de los artículos</button>
         <div class="dx-info" id="dxInfo" style="margin-top:8px"></div>
       </div>
       <div class="ct-sw"><input class="sel-search" id="dxSearch" placeholder="Buscar artículo o color… (ej: top, negro)" autocomplete="off">
         <button class="ct-clr" id="dxClr" title="borrar">×</button>
         <div class="ct-sug" id="dxSug"></div></div>
       <div class="dx-act" id="dxAct"></div>
+      <div class="dx-cols dx-tels" id="dxTelas"></div>
       <div class="ct-filt" id="dxFilt">
         <button class="chip" data-f="rojo">🔴 No alcanza</button>
         <button class="chip" data-f="amarillo">🟡 Al borde</button>
@@ -818,6 +843,19 @@ body.picking{padding-bottom:130px;}
         <div id="dxmList"></div>
       </div>
       <datalist id="dxmArts"></datalist><datalist id="dxmCols"></datalist>
+    </div>
+    <div class="dxm-wrap" id="dxtWrap">
+      <div class="modal-top"><div class="modal-top-row" style="margin-bottom:0">
+        <div class="modal-title">🧵 Telas de los artículos</div><button class="modal-x" id="dxtClose">×</button></div></div>
+      <div class="dxm-body" id="dxtBody">
+        <div class="dxm-help">Tocá un artículo y elegí la tela que usa (los más vendidos primero). Después en 🩺 filtrás por tela y ves todo lo que hay que reponer con esa tela. Se guarda en la nube; pide la clave de las apps.</div>
+        <label class="dxm-form" id="dxtClaveL" hidden style="margin-bottom:10px">🔒 Clave de las apps <input id="dxtClave" type="password" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+        <div class="dxt-telas" id="dxtTelas"></div>
+        <div class="dxm-msg" id="dxtMsg"></div>
+        <div class="dxt-bar"><input class="sel-search" id="dxtSearch" placeholder="Buscar artículo…" autocomplete="off">
+          <div class="dx-seg" id="dxtVer"><button data-v="sin">Sin tela</button><button data-v="todos">Todos</button></div></div>
+        <div id="dxtList"></div>
+      </div>
     </div>
   </div>
 </div>
@@ -2129,10 +2167,10 @@ if ('serviceWorker' in navigator) {
 // ese ritmo), por artículo + COLOR (se corta todo junto), comparado con 📦 stock + 🚚 en camino.
 // 🔴 no llega a los N días · 🟡 llega, pero queda menos de lo que se vende mientras se hace otro corte (N + taller)
 // · 🟢 bien. Los talles agotados que pesan mucho en las ventas suben el estado del color.
-const DX={N:30, lead:14, ext:true, view:'color', filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false};
+const DX={N:30, lead:14, ext:true, view:'color', filtro:'rojo', q:'', art:null, col:null, tela:null, abierto:null, max:40, autoTodos:false};
 try{ Object.assign(DX, JSON.parse(localStorage.getItem('dx_cfg_v1')||'{}')); }catch(e){}
 const dxSave=()=>{ try{ localStorage.setItem('dx_cfg_v1', JSON.stringify({N:DX.N, lead:DX.lead, ext:DX.ext, view:DX.view})); }catch(e){} };
-let DX_PROD=null, DX_PACKS=new Set(), DX_REPO={}, DX_LIST=[], DX_MIN=null;
+let DX_PROD=null, DX_PACKS=new Set(), DX_REPO={}, DX_LIST=[], DX_MIN=null, DX_TEL=null;
 const DX_RANK={rojo:3,amarillo:2,verde:1};
 async function dxLoad(){
   if(!DX_PROD){
@@ -2144,7 +2182,7 @@ async function dxLoad(){
     DX_PROD=(st.products||[]).filter(p=>p.codigo && p.codigo!=='CODIGO').map(p=>({sku:String(p.codigo),
       titulo:(p.titulo||p.articulo||'').trim(), color:(p.color||'').trim(), talle:(p.talle||'').trim(), stock:+(p.stock||0)}));
   }
-  if(!DX_MIN) await dxMinLoad();
+  await Promise.all([!DX_MIN && dxMinLoad(), !DX_TEL && dxTelLoad()]);
   if(!DX_REPO[DX.N]){
     const hoy=todayISO();
     const q=new URLSearchParams({desde:addDays(hoy,-DX.N), desde7:addDays(hoy,-7), corteDesde:hoy, pendDesde:hoy});
@@ -2223,6 +2261,8 @@ function dxSync(){
   const nMin=(DX_MIN||[]).length;
   $('dxNow').textContent=`${DX.N} días · taller ${DX.lead} d${DX.ext?' · + local':''}${nMin?` · 🎯 ${nMin} mínimo${nMin>1?'s':''}`:''}  ⋮ cambiar`;
   $('dxMinBtn').textContent=`🎯 Mínimos por artículo / color${nMin?` (${nMin})`:''}`;
+  const nTel=DX_TEL?Object.keys(DX_TEL.map).length:0;
+  $('dxTelBtn').textContent=`🧵 Telas de los artículos${nTel?` (${nTel} con tela)`:''}`;
   $('dxGear').classList.toggle('on', !$('dxPanel').hidden);
   document.querySelectorAll('#dxDias button').forEach(b=>b.classList.toggle('on', +b.dataset.n===DX.N));
   document.querySelectorAll('#dxView button').forEach(b=>b.classList.toggle('on', b.dataset.v===DX.view));
@@ -2232,7 +2272,7 @@ function dxSync(){
 }
 async function dxRefresh(){
   dxSync();
-  if(!DX_REPO[DX.N] || !DX_PROD || !DX_MIN){
+  if(!DX_REPO[DX.N] || !DX_PROD || !DX_MIN || !DX_TEL){
     $('dxBody').innerHTML='<div class="dx-empty">Calculando…</div>';
     try{ await dxLoad(); }catch(e){ $('dxBody').innerHTML=`<div class="dx-empty">No se pudo cargar: ${esc(e.message||e)}</div>`; return; }
   }
@@ -2249,9 +2289,10 @@ function dxWords(q){
   return {tw, cw};
 }
 const dxOk=(txt,ws)=>{ const p=dxPal(txt), n=normTxt(txt); return ws.every(w=>p.some(x=>x.startsWith(w)) || n.includes(w)); };
-function dxBase(sinColor){
-  const {tw,cw}=dxWords(DX.q);
+function dxBase(sinColor, sinTela){
+  const {tw,cw}=dxWords(DX.q), tel=DX.tela&&dxN(DX.tela);
   return DX_LIST.filter(c=>(!DX.art || c.titulo===DX.art) && (sinColor || !DX.col || c.color===DX.col) &&
+    (sinTela || !tel || dxN(dxTela(c.titulo))===tel) &&
     (!tw.length || dxOk(c.titulo,tw)) && (!cw.length || dxOk(c.color,cw)));
 }
 // Vista por artículo: suma todos sus colores (el estado es el del peor color)
@@ -2282,9 +2323,16 @@ function dxRender(){
     b.textContent=LBL[f]+' · '+(f==='todos'?items.length:cnt[f]); });
   // filtros activos (se sacan tocándolos)
   $('dxAct').innerHTML=(DX.art?`<span class="dx-pill" data-x="art">👕 ${esc(DX.art)} <b>×</b></span>`:'')+
-    (DX.col?`<span class="dx-pill" data-x="col">🎨 ${esc(DX.col)} <b>×</b></span>`:'');
+    (DX.col?`<span class="dx-pill" data-x="col">🎨 ${esc(DX.col)} <b>×</b></span>`:'')+
+    (DX.tela?`<span class="dx-pill tel" data-x="tela">🧵 ${esc(DX.tela)} <b>×</b></span>`:'');
   // colores con algo en la pestaña actual (para ver qué corte se puede armar con un color)
   const enTab=c=>DX.filtro==='todos' || c.estado===DX.filtro;
+  // telas con algo en la pestaña actual (🧵 Lycra → todo lo que hay que reponer de esa tela)
+  const tc={}; if(DX_TEL&&DX_TEL.telas.length) dxBase(false,true).forEach(c=>{ const t=dxTela(c.titulo); if(t && enTab(c)) tc[t]=(tc[t]||0)+1; });
+  if(DX.tela && !tc[DX.tela]) tc[DX.tela]=0;
+  const telOrd=Object.entries(tc).sort((a,b)=>(b[0]===DX.tela)-(a[0]===DX.tela) || b[1]-a[1]);
+  $('dxTelas').innerHTML=telOrd.length?`<span class="lbl">🧵</span>`+telOrd.map(([t,n])=>
+    `<button class="chip${t===DX.tela?' active':''}" data-t="${encodeURIComponent(t)}">${esc(t)}<i>${n}</i></button>`).join(''):'';
   const cc={}; dxBase(true).forEach(c=>{ if(c.color && enTab(c)){ const x=cc[c.color] ||= {n:0,f:0}; x.n++; x.f+=c.falta; } });
   if(DX.col && !cc[DX.col]) cc[DX.col]={n:0,f:0};
   const colsOrd=Object.entries(cc).sort((a,b)=>(b[0]===DX.col)-(a[0]===DX.col) || b[1].n-a[1].n || b[1].f-a[1].f).slice(0,30);
@@ -2328,7 +2376,8 @@ function dxCard(c){
       `</tbody></table></div>
       <div class="dx-btns"><button class="dx-ver" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">📊 Ver en el análisis</button>
       ${DX.art?'':`<button class="dx-ver dx-solo" data-art="${encodeURIComponent(c.titulo)}">👕 Todos los colores</button>`}
-      <button class="dx-ver dx-min" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">🎯 ${c.regla?'Cambiar mínimo':'Poner mínimo'}</button></div></div>`;
+      <button class="dx-ver dx-min" data-art="${encodeURIComponent(c.titulo)}" data-col="${encodeURIComponent(c.color)}">🎯 ${c.regla?'Cambiar mínimo':'Poner mínimo'}</button>
+      <button class="dx-ver dx-tel" data-art="${encodeURIComponent(c.titulo)}">🧵 ${dxTela(c.titulo)?'Tela: '+esc(dxTela(c.titulo)):'Poner tela'}</button></div></div>`;
   }
   return h+'</div>';
 }
@@ -2356,7 +2405,8 @@ function dxArtCard(a){
       `</tbody></table></div>
       <div class="dx-btns"><button class="dx-ver dx-solo" data-art="${encodeURIComponent(a.titulo)}">🎨 Ver por color (con talles)</button>
       <button class="dx-ver" data-art="${encodeURIComponent(a.titulo)}" data-col="">📊 Ver en el análisis</button>
-      <button class="dx-ver dx-min" data-art="${encodeURIComponent(a.titulo)}" data-col="">🎯 Mínimo del artículo</button></div></div>`;
+      <button class="dx-ver dx-min" data-art="${encodeURIComponent(a.titulo)}" data-col="">🎯 Mínimo del artículo</button>
+      <button class="dx-ver dx-tel" data-art="${encodeURIComponent(a.titulo)}">🧵 ${dxTela(a.titulo)?'Tela: '+esc(dxTela(a.titulo)):'Poner tela'}</button></div></div>`;
   }
   return h+'</div>';
 }
@@ -2371,7 +2421,12 @@ function dxSugRender(){
     if(c.color && cw.length && dxOk(c.color,cw) && (!tw.length || dxOk(c.titulo,tw))){ const x=cols[c.color] ||= {r:0,y:0}; if(c.estado==='rojo')x.r++; if(c.estado==='amarillo')x.y++; }
   }
   const cnt=x=>(x.r?`<b style="color:var(--red)">🔴${x.r}</b> `:'')+(x.y?`<b style="color:var(--orange)">🟡${x.y}</b>`:'')||'🟢';
+  const tels={}, qw=q.split(/\s+/).filter(Boolean);
+  if(DX_TEL) for(const t of DX_TEL.telas) if(qw.some(w=>dxPal(t).some(x=>x.startsWith(w)))) tels[t]={r:0,y:0};
+  for(const c of DX_LIST){ const x=tels[dxTela(c.titulo)]; if(x){ if(c.estado==='rojo')x.r++; if(c.estado==='amarillo')x.y++; } }
   const items=[
+    ...Object.entries(tels).slice(0,3).map(([t,x])=>
+      ({tipo:'tel',v:t,html:`<span class="ct-s-ph">🧵</span><span class="ct-s-t">Tela <b>${esc(t)}</b></span><span class="ct-s-c dx-s-c">${cnt(x)}</span>`})),
     ...Object.entries(arts).sort((a,b)=>b[1].r-a[1].r || b[1].f-a[1].f).slice(0,8).map(([t,a])=>{ const im=articleColorImage(t,a.cols);
       return {tipo:'art',v:t,html:`${im?`<img src="${esc(im)}" loading="lazy">`:'<span class="ct-s-ph">👕</span>'}<span class="ct-s-t">${esc(t)}</span><span class="ct-s-c dx-s-c">${cnt(a)}</span>`}; }),
     ...Object.entries(cols).sort((a,b)=>b[1].r-a[1].r || b[1].y-a[1].y).slice(0,5).map(([c,x])=>
@@ -2381,14 +2436,14 @@ function dxSugRender(){
   box.classList.toggle('open',items.length>0);
   box.querySelectorAll('.ct-s').forEach(el=>{ el.onmousedown=e=>e.preventDefault(); el.onclick=()=>{
     const it=items[+el.dataset.i];
-    if(it.tipo==='art'){ DX.art=it.v; DX.filtro='todos'; } else DX.col=it.v;
+    if(it.tipo==='art'){ DX.art=it.v; DX.filtro='todos'; } else if(it.tipo==='tel') DX.tela=it.v; else DX.col=it.v;
     DX.q=''; $('dxSearch').value=''; DX.autoTodos=false; DX.abierto=null; DX.max=40;
     box.classList.remove('open'); $('dxSearch').blur(); dxSync(); dxRender(); $('dxBody').scrollTop=0; }; });
 }
 function dxOpenModal(){
   $('moreMenu').classList.remove('open');
-  Object.assign(DX,{filtro:'rojo', q:'', art:null, col:null, abierto:null, max:40, autoTodos:false}); $('dxSearch').value='';
-  $('dxPanel').hidden=true; $('dxmWrap').classList.remove('open'); DX_MIN=null;   // los mínimos se releen (pudieron cambiarlos desde otro celu)
+  Object.assign(DX,{filtro:'rojo', q:'', art:null, col:null, tela:null, abierto:null, max:40, autoTodos:false}); $('dxSearch').value='';
+  $('dxPanel').hidden=true; $('dxmWrap').classList.remove('open'); $('dxtWrap').classList.remove('open'); DX_MIN=null; DX_TEL=null;   // los mínimos se releen (pudieron cambiarlos desde otro celu)
   $('dxModal').classList.add('open'); $('dxBody').scrollTop=0;
   dxRefresh();
 }
@@ -2401,6 +2456,9 @@ $('dxViewBtn').onclick=()=>{ DX.view=DX.view==='art'?'color':'art'; DX.abierto=n
 const dxPanelToggle=()=>{ $('dxPanel').hidden=!$('dxPanel').hidden; dxSync(); };
 $('dxGear').onclick=dxPanelToggle; $('dxNow').onclick=dxPanelToggle;
 $('dxMinBtn').onclick=()=>dxMinOpen('','');
+$('dxTelBtn').onclick=()=>dxTelOpen('');
+$('dxTelas').onclick=e=>{ const b=e.target.closest('.chip'); if(!b) return; const t=decodeURIComponent(b.dataset.t);
+  DX.tela=DX.tela===t?null:t; DX.abierto=null; DX.max=40; dxRender(); $('dxBody').scrollTop=0; };
 document.querySelector('.dx-tl').onclick=e=>{ const b=e.target.closest('button'); if(!b) return;
   DX.lead=Math.max(4, Math.min(40, DX.lead+(+b.dataset.d))); dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
 $('dxExt').onclick=()=>{ DX.ext=!DX.ext; dxSave(); dxSync(); DX_LIST=dxCalc(); dxRender(); };
@@ -2423,6 +2481,7 @@ $('dxBody').onclick=e=>{
   if(ver){
     const t=decodeURIComponent(ver.dataset.art);
     if(ver.classList.contains('dx-min')){ dxMinOpen(t, decodeURIComponent(ver.dataset.col||'')); return; }
+    if(ver.classList.contains('dx-tel')){ dxTelOpen(t); return; }
     if(ver.classList.contains('dx-solo')){   // quedarse acá: ese artículo, por color
       DX.art=t; DX.view='color'; DX.filtro='todos'; DX.abierto=null; DX.max=40; dxSave(); dxSync(); dxRender(); $('dxBody').scrollTop=0; return;
     }
@@ -2478,17 +2537,19 @@ function dxMinList(){
       <span class="v">${dxReglaTxt(r)}</span>
       <button data-ed="${r.id}" title="editar">✎</button><button data-del="${r.id}" title="borrar">🗑</button></div>`).join('');
 }
-async function dxMinPost(body){
-  const clave=($('dxmClave').value||'').trim() || localStorage.getItem(DX_CLAVE_LS) || '';
-  if(!clave){ $('dxmClaveL').hidden=false; $('dxmClave').focus(); throw new Error('Poné la clave de las apps'); }
-  const r=await fetch(WORKER_URL+'/minimos',{method:'POST',headers:{'Content-Type':'application/json','X-Clave':clave},body:JSON.stringify(body)});
+async function dxClavePost(path, body, pre){   // pre: 'dxm' (mínimos) | 'dxt' (telas)
+  const inp=$(pre+'Clave'), lab=$(pre+'ClaveL');
+  const clave=(inp.value||'').trim() || localStorage.getItem(DX_CLAVE_LS) || '';
+  if(!clave){ lab.hidden=false; inp.focus(); throw new Error('Poné la clave de las apps'); }
+  const r=await fetch(WORKER_URL+path,{method:'POST',headers:{'Content-Type':'application/json','X-Clave':clave},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(r.status===401){ localStorage.removeItem(DX_CLAVE_LS); $('dxmClaveL').hidden=false; $('dxmClave').value=''; $('dxmClave').focus(); throw new Error('❌ Esa clave no es (es la de editar stock, la de Control de Stock / Pedidos)'); }
+  if(r.status===401){ localStorage.removeItem(DX_CLAVE_LS); lab.hidden=false; inp.value=''; inp.focus(); throw new Error('❌ Esa clave no es (es la de editar stock, la de Control de Stock / Pedidos)'); }
   if(!r.ok) throw new Error(d.error||('error '+r.status));
   try{ localStorage.setItem(DX_CLAVE_LS, clave); }catch(e){}
-  $('dxmClaveL').hidden=true; $('dxmClave').value='';
-  DX_MIN=d.reglas||[];
+  lab.hidden=true; inp.value='';
+  return d;
 }
+async function dxMinPost(body){ const d=await dxClavePost('/minimos', body, 'dxm'); DX_MIN=d.reglas||[]; }
 async function dxMinDo(body, okTxt){
   const m=$('dxmMsg'); m.className='dxm-msg'; m.textContent='Guardando…';
   try{ await dxMinPost(body); m.className='dxm-msg ok'; m.textContent=okTxt; dxMinList(); DX_LIST=dxCalc(); dxSync(); dxRender(); }
@@ -2512,6 +2573,104 @@ $('dxmList').onclick=e=>{
 };
 $('dxmClose').onclick=()=>$('dxmWrap').classList.remove('open');
 
+// ── 🧵 TELAS (en la nube: worker /telas). Una tela por artículo → filtro por tela en 🩺 ──
+async function dxTelLoad(){
+  try{ dxTelSet(await fetch(WORKER_URL+'/telas').then(r=>r.json())); }catch(e){ DX_TEL=DX_TEL||{telas:[],map:{}}; }
+}
+function dxTelSet(r){ const map={}; (r.asign||[]).forEach(a=>map[dxN(a.articulo)]=a.tela); DX_TEL={telas:r.telas||[], map}; }
+const dxTela=t=>(DX_TEL&&DX_TEL.map[dxN(t)])||'';
+const DXT={ver:'sin', q:'', tela:null, abierto:null, edit:false, max:80};
+function dxtArts(){   // artículos (sin packs) ordenados por lo que más se vendió en los N días
+  const R=DX_REPO[DX.N]||{}, ven={};
+  (R.ventas||[]).forEach(x=>ven[x.sku]=(ven[x.sku]||0)+(+x.u||0));
+  if(DX.ext) (R.ext||[]).forEach(x=>ven[x.sku]=(ven[x.sku]||0)+(+x.u||0));
+  const m={};
+  for(const p of DX_PROD||[]){ if(!p.titulo || DX_PACKS.has(p.sku)) continue;
+    const a=m[p.titulo] ||= {t:p.titulo, v:0, cols:[]}; a.v+=ven[p.sku]||0; if(p.color && !a.cols.includes(p.color)) a.cols.push(p.color); }
+  return Object.values(m).sort((a,b)=>b.v-a.v || a.t.localeCompare(b.t));
+}
+function dxtLista(all){
+  const ws=normTxt(DXT.q).split(/\s+/).filter(Boolean), tel=DXT.tela&&dxN(DXT.tela);
+  return (all||dxtArts()).filter(a=>(tel ? dxN(dxTela(a.t))===tel : DXT.ver==='sin' ? !dxTela(a.t) : true) && (!ws.length || dxOk(a.t,ws)));
+}
+function dxtPick(sel){
+  return (DX_TEL.telas.map(t=>`<button class="chip${dxN(t)===dxN(sel)?' active':''}" data-pick="${encodeURIComponent(t)}">${esc(t)}</button>`).join('')+
+    `<button class="chip" data-nueva="1">＋ Tela nueva…</button>`+(sel?`<button class="chip" data-pick="">✕ Sacar tela</button>`:''));
+}
+function dxtRender(){
+  const all=dxtArts(), cnt={}; let nSin=0;
+  all.forEach(a=>{ const t=dxTela(a.t); if(t) cnt[dxN(t)]=(cnt[dxN(t)]||0)+1; else nSin++; });
+  $('dxtTelas').innerHTML=DX_TEL.telas.map(t=>`<button class="chip${DXT.tela===t?' active':''}${DXT.edit?' ed':''}" data-tel="${encodeURIComponent(t)}">${DXT.edit?'✎ ':''}${esc(t)}<i>${cnt[dxN(t)]||0}</i></button>`).join('')+
+    `<button class="chip" id="dxtNew">＋ Nueva tela</button>`+(DX_TEL.telas.length?`<button class="chip${DXT.edit?' active':''}" id="dxtEdit">${DXT.edit?'✓ Listo':'✎ Renombrar / borrar'}</button>`:'');
+  document.querySelectorAll('#dxtVer button').forEach(b=>{ b.classList.toggle('on', !DXT.tela && b.dataset.v===DXT.ver);
+    b.textContent=b.dataset.v==='sin'?`Sin tela · ${nSin}`:`Todos · ${all.length}`; });
+  const L=dxtLista(all);
+  let h='';
+  if(DXT.q.trim() && L.length>1){
+    h+=`<button class="dxt-bulk" id="dxtBulk">🧵 Poner la misma tela a los ${L.length} de la lista</button>`;
+    if(DXT.abierto==='*') h+=`<div class="dxt-pick" style="padding-left:2px">${dxtPick('')}</div>`;
+  }
+  h+=L.slice(0,DXT.max).map(a=>{ const tel=dxTela(a.t), open=DXT.abierto===a.t;
+    return `<div class="dxt-it${open?' open':''}" data-t="${encodeURIComponent(a.t)}"><div class="dxt-row">${dxImg(a.t,a.cols)}
+      <div class="t">${esc(a.t)}<small>vendió ${fmt(a.v)} en ${DX.N} días</small></div>
+      <span class="dxt-tag${tel?'':' no'}">${tel?'🧵 '+esc(tel):'sin tela'}</span></div>
+      ${open?`<div class="dxt-pick">${dxtPick(tel)}</div>`:''}</div>`; }).join('');
+  if(L.length>DXT.max) h+=`<button class="dx-more" id="dxtMore">ver más (${L.length-DXT.max})</button>`;
+  if(!L.length) h+=`<div class="dx-empty">${DXT.ver==='sin'&&!DXT.tela&&!DXT.q?'Todos los artículos tienen tela 👌':'Nada por acá.'}</div>`;
+  $('dxtList').innerHTML=h;
+  const op=DXT.abierto&&DXT.abierto!=='*'&&[...document.querySelectorAll('#dxtList .dxt-it')].find(el=>decodeURIComponent(el.dataset.t)===DXT.abierto);
+  if(op) op.scrollIntoView({block:'nearest'});
+}
+function dxTelOpen(art){
+  Object.assign(DXT,{tela:null, edit:false, max:80, q:art||'', abierto:art||null});
+  DXT.ver=art?'todos':(dxtArts().some(a=>!dxTela(a.t))?'sin':'todos');
+  $('dxtSearch').value=art||''; $('dxtMsg').textContent=''; $('dxtMsg').className='dxm-msg';
+  $('dxtClaveL').hidden=!!localStorage.getItem(DX_CLAVE_LS);
+  dxtRender(); $('dxtWrap').classList.add('open'); $('dxtBody').scrollTop=0;
+}
+async function dxtDo(body, okTxt, despues){
+  const m=$('dxtMsg'); m.className='dxm-msg'; m.textContent='Guardando…';
+  try{ dxTelSet(await dxClavePost('/telas', body, 'dxt')); m.className='dxm-msg ok'; m.textContent=okTxt;
+    if(despues) despues(); dxtRender(); dxSync(); if(DX_LIST.length) dxRender(); }
+  catch(e){ m.className='dxm-msg err'; m.textContent=e.message||String(e); }
+}
+function dxtAsignar(arts, tela){
+  const L0=dxtLista(), i0=L0.findIndex(a=>a.t===arts[0]), seguir=arts.length===1 && DXT.ver==='sin' && !DXT.tela && !DXT.q.trim();
+  dxtDo({accion:'asignar', articulos:arts, tela}, tela?`✅ ${arts.length>1?arts.length+' artículos':arts[0]} → ${tela}`:'✅ Sin tela',
+    ()=>{ if(seguir){ const L=dxtLista(); DXT.abierto=(L[Math.min(i0,L.length-1)]||{}).t||null; } else DXT.abierto=null; });   // en "Sin tela" se abre el siguiente
+}
+$('dxtList').onclick=e=>{
+  const pk=e.target.closest('[data-pick],[data-nueva]');
+  if(pk){
+    const bulk=!pk.closest('.dxt-it'), arts=bulk ? dxtLista().map(a=>a.t) : [decodeURIComponent(pk.closest('.dxt-it').dataset.t)];
+    let tela;
+    if(pk.dataset.nueva){ tela=(prompt('Nombre de la tela nueva (ej: Lycra, Suplex, Morley)')||'').trim(); if(!tela) return; }
+    else tela=decodeURIComponent(pk.dataset.pick);
+    if(bulk && !confirm(`¿Poner ${tela?'la tela '+tela:'SIN tela'} a ${arts.length} artículos?`)) return;
+    dxtAsignar(arts, tela); return;
+  }
+  if(e.target.id==='dxtBulk'){ DXT.abierto=DXT.abierto==='*'?null:'*'; dxtRender(); return; }
+  if(e.target.id==='dxtMore'){ DXT.max+=120; dxtRender(); return; }
+  const it=e.target.closest('.dxt-it'); if(!it) return;
+  const t=decodeURIComponent(it.dataset.t); DXT.abierto=DXT.abierto===t?null:t; dxtRender();
+};
+$('dxtTelas').onclick=e=>{
+  if(e.target.id==='dxtNew'){ const n=(prompt('Nombre de la tela nueva (ej: Lycra, Suplex, Morley)')||'').trim(); if(n) dxtDo({accion:'nueva', nombre:n}, `✅ Tela ${n} agregada`); return; }
+  if(e.target.id==='dxtEdit'){ DXT.edit=!DXT.edit; dxtRender(); return; }
+  const b=e.target.closest('[data-tel]'); if(!b) return; const t=decodeURIComponent(b.dataset.tel);
+  if(DXT.edit){
+    const nu=prompt(`Nuevo nombre para "${t}" (dejalo vacío para BORRAR la tela)`, t); if(nu===null) return;
+    if(!nu.trim()){ const n=dxtArts().filter(a=>dxN(dxTela(a.t))===dxN(t)).length;
+      if(confirm(`¿Borrar la tela ${t}?${n?` Los ${n} artículos que la usan quedan sin tela.`:''}`)) dxtDo({accion:'borrar', nombre:t}, `🗑 ${t} borrada`, ()=>{ if(DXT.tela===t) DXT.tela=null; if(DX.tela===t) DX.tela=null; }); return; }
+    if(nu.trim()!==t) dxtDo({accion:'renombrar', nombre:t, nuevo:nu.trim()}, `✅ ${t} → ${nu.trim()}`, ()=>{ if(DXT.tela===t) DXT.tela=null; if(DX.tela===t) DX.tela=nu.trim(); });
+    return;
+  }
+  DXT.tela=DXT.tela===t?null:t; DXT.abierto=null; DXT.max=80; dxtRender(); $('dxtBody').scrollTop=0;
+};
+$('dxtVer').onclick=e=>{ const b=e.target.closest('button'); if(!b) return; DXT.ver=b.dataset.v; DXT.tela=null; DXT.abierto=null; DXT.max=80; dxtRender(); };
+$('dxtSearch').oninput=()=>{ DXT.q=$('dxtSearch').value; DXT.abierto=null; DXT.max=80; dxtRender(); };
+$('dxtClose').onclick=()=>$('dxtWrap').classList.remove('open');
+
 // ── Botón ATRÁS del celular: cierra la ventana abierta; en la pantalla principal NO hace nada (ni sale ni toca filtros). Para salir: botón Home ──
 (function(){
   const GUARD={g:'mikra-root'};
@@ -2522,6 +2681,7 @@ $('dxmClose').onclick=()=>$('dxmWrap').classList.remove('open');
   const cerrarAlgo=()=>{
     for(const sid of ['ctSug','dxSug']){ const sug=$(sid); if(sug&&sug.classList.contains('open')){ sug.classList.remove('open'); return; } }
     const mm=$('moreMenu'); if(mm&&mm.classList.contains('open')){ mm.classList.remove('open'); return; }
+    const dt=$('dxtWrap'); if(dt&&dt.classList.contains('open')){ dt.classList.remove('open'); return; }
     const dm=$('dxmWrap'); if(dm&&dm.classList.contains('open')){ dm.classList.remove('open'); return; }
     const dp=$('dxPanel'); if(dp&&!dp.hidden&&$('dxModal').classList.contains('open')){ dp.hidden=true; dxSync(); return; }
     for(const id of ['analisisModal','dxModal','ctModal','selModal']){
