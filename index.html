@@ -609,6 +609,47 @@ body.picking{padding-bottom:130px;}
 .fbar.y0{background:var(--yellow);} .fbar.y1{background:var(--blue);} .fbar.y2{background:var(--purple);}
 .fb-lbl{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted-2);margin-top:7px;}
 
+
+/* ── 💲 PRECIO POR UNIDAD ── */
+.bar-val small{font-weight:400;font-size:10px;color:var(--muted-2);margin-left:5px;}
+.px-arts{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;}
+.px-arts .chip{white-space:nowrap;}
+.px-empty{text-align:center;padding:14px 6px;color:var(--muted-2);font-size:14px;line-height:1.45;}
+.px-ver{background:var(--surface-2);border:1px solid var(--border-bright);border-radius:12px;padding:11px 12px;margin-bottom:10px;font-size:14px;line-height:1.45;}
+.px-ver b{color:#fff;}
+.px-ver .px-vt{display:flex;align-items:center;gap:7px;font-weight:700;font-size:15px;margin-bottom:3px;}
+.px-cards{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-bottom:12px;}
+.px-card{border:1px solid var(--border-bright);border-radius:12px;padding:10px 12px;background:var(--surface-2);}
+.px-ct{display:flex;align-items:center;gap:7px;font-weight:700;font-size:14px;}
+.px-dot{width:10px;height:10px;border-radius:3px;display:inline-block;flex:0 0 auto;}
+.px-duo{display:flex;gap:14px;margin-top:7px;}
+.px-duo>div{flex:1;min-width:0;}
+.px-n{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;white-space:nowrap;}
+.px-l{font-size:11.5px;color:var(--muted-2);}
+.px-l b{font-family:'Space Mono',monospace;white-space:nowrap;}
+.px-card .pp,.px-tr .pp{color:var(--orange);}
+.px-foot{font-size:11.5px;color:var(--muted-2);margin-top:7px;line-height:1.4;}
+.px-h{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700;margin:16px 0 7px;flex-wrap:wrap;}
+.px-read{min-height:38px;font-size:12px;color:var(--muted-2);display:flex;flex-wrap:wrap;gap:3px 12px;align-items:center;}
+.px-read b{color:var(--text);font-family:'Space Mono',monospace;}
+.px-graf{touch-action:pan-y;cursor:crosshair;}
+.px-graf svg{display:block;width:100%;}
+.px-graf text{font-family:'Space Mono',monospace;font-size:10px;fill:var(--muted-2);}
+.px-graf .g{stroke:rgba(255,255,255,.07);}
+.px-row{display:flex;align-items:center;gap:8px;padding:5px 0;}
+.px-row .p{flex:0 0 74px;font-family:'Space Mono',monospace;font-size:13px;font-weight:700;}
+.px-row .t{flex:1;min-width:30px;height:16px;border-radius:5px;background:rgba(255,255,255,.04);overflow:hidden;}
+.px-row .t i{display:block;height:100%;border-radius:5px;}
+.px-row .u{flex:0 0 88px;text-align:right;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;white-space:nowrap;}
+.px-row .u small{font-weight:400;color:var(--muted-2);}
+.px-row .f{flex:0 0 104px;text-align:right;font-size:11px;color:var(--muted-2);white-space:nowrap;}
+.px-acc{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:700;margin:9px 0 2px;}
+.px-tr{border-left:3px solid var(--c);padding:2px 0 2px 10px;margin:8px 0;font-size:13px;line-height:1.45;}
+.px-tr .r1{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.px-tr .r1 b{font-family:'Space Mono',monospace;}
+.px-tr .v{color:var(--muted-2);font-size:12.5px;}
+.px-note{font-size:11.5px;color:var(--muted-2);line-height:1.45;margin-top:12px;border-top:1px solid var(--border);padding-top:9px;}
+@media(max-width:600px){ .px-row .f{flex-basis:88px;font-size:10.5px;} .px-row .p{flex-basis:64px;} .px-row .u{flex-basis:78px;} }
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} }
 </style>
 </head>
@@ -661,6 +702,7 @@ body.picking{padding-bottom:130px;}
       <button class="chip met" data-metric="valor">Valor $</button>
       <button class="chip met" data-metric="gananciaArs">Ganancia $</button>
       <button class="chip met" data-metric="gananciaUsd">Ganan. USD</button>
+      <button class="chip met" data-metric="precio">💲 Precio x unidad</button>
     </div>
     <div class="chips"><button class="chip" id="stockLineToggle" title="Muestra una línea fina de stock en cada barra (solo en Unidades)">📦 Stock en barras</button>
       <button class="chip" id="camToggle" title="Columna con lo que está en camino (cortes en el taller), al lado del stock">🚚 En camino</button>
@@ -681,6 +723,11 @@ body.picking{padding-bottom:130px;}
       <div class="hm"><div class="hm-v" id="mValor">—</div><div class="hm-l">valor ARS</div><div class="hm-d" id="dV"></div></div>
       <div class="hm"><div class="hm-v" id="mProm">—</div><div class="hm-l">ganan. ARS</div><div class="hm-d" id="dG"></div></div>
     </div>
+  </div>
+
+  <div class="panel dimmable" id="pxPanel" style="display:none">
+    <div class="panel-head"><div class="panel-title" style="color:var(--green)">💲 ¿Se vende por el precio?</div></div>
+    <div id="pxBody"></div>
   </div>
 
   <div class="panel dimmable" id="cmpPanel" style="display:none">
@@ -901,6 +948,7 @@ const METRICS = {
   valor:       {label:'Valor $',    hero:'Valor vendido ARS', total:'valor',            dim:'valor',       fmt:v=>'$'+fmt(v)},
   gananciaArs: {label:'Ganancia $', hero:'Ganancia ARS',      total:'gananciaArs',      dim:'gananciaArs', fmt:v=>'$'+fmt(v)},
   gananciaUsd: {label:'Ganan. USD', hero:'Ganancia USD',      total:'gananciaUsdTotal', dim:'gananciaUsd', fmt:v=>'US$'+fmt(v)},
+  precio:      {label:'Precio x unidad', hero:'Precio promedio por unidad', total:'precioU', dim:'precioU', fmt:v=>v?'$'+fmt(v):'—'},
 };
 
 // Cuentas: en la base se guardan CRUDAS (igual que el Excel). El dashboard traduce
@@ -1040,7 +1088,11 @@ function filtParams(r, extra){
   Object.entries(extra||{}).forEach(([k,v])=>q.set(k,v));
   return q;
 }
-const fetchQuery    = r => cachedJSON(WORKER_URL+'/query?'+filtParams(r,{metric:state.metric,limit:LIMIT}));
+// En "Precio x unidad" no van los packs ni (con Todas) Tienda Nube: mezclarían precios que no se comparan.
+const pxExtra=()=>state.metric==='precio'?{sinPacks:1,...(state.cuenta?{}:{sinCuenta:'TiendaNube'})}:{};
+const conPrecio=x=>{ if(x) x.precioU=x.unidades?x.valor/x.unidades:0; return x; };
+const fetchQuery    = r => cachedJSON(WORKER_URL+'/query?'+filtParams(r,{metric:state.metric,limit:LIMIT,...pxExtra()})).then(d=>{
+  if(state.metric==='precio'){ conPrecio(d.total); [d.topSku,d.topColor,d.topTalle].forEach(l=>(l||[]).forEach(conPrecio)); } return d; });
 const fetchDesglose = r => cachedJSON(WORKER_URL+'/desglose?'+filtParams(r)).then(d=>d.desglose||[]).catch(()=>[]);
 // null = el Worker todavía no tiene /diaria (hay que redeployarlo).
 const fetchDiaria   = r => cachedJSON(WORKER_URL+'/diaria?'+filtParams(r)).then(d=>d.dias||null).catch(()=>null);
@@ -1113,7 +1165,7 @@ function renderBars(el,items,cls,opts={}){
     return `<div class="bar-row${clk}${sel}" data-k="${encodeURIComponent(i.k)}">
       <div class="bar-name" title="${name}">${name}</div>
       <div class="bar-track"><div class="bar-fill" data-w="${w}" style="width:${o.w}%"></div>${stockLine}${prevTick}<span class="bar-name-in">${name}</span></div>
-      <div class="bar-val">${M.fmt(v)}</div>${deltaHtml}${stkHtml}${camHtml}${totHtml}</div>`;
+      <div class="bar-val">${M.fmt(v)}${state.metric==='precio'&&i.unidades?`<small>${fmt(i.unidades)} u</small>`:''}</div>${deltaHtml}${stkHtml}${camHtml}${totHtml}</div>`;
   }).join('');
   el._w=now;
   settle(el);
@@ -1402,6 +1454,7 @@ async function refresh(){
   if(my!==_seq) return;
   renderChart();
   renderDaily(my);
+  renderPrecios(my);
   // Pre-carga el período anterior: así tocar ‹ es instantáneo.
   clearTimeout(_pfT);
   if(state.per.kind!=='all') _pfT=setTimeout(()=>{ fetchQuery(rangeOf(state.per,state.per.off-1)).catch(()=>{}); },700);
@@ -1447,7 +1500,7 @@ function renderAll(){
   renderColors();
 
   // Talles: normal (ordenado por talle) o SEPARADO por artículo (2+ elegidos).
-  const canSep = state.articulos.length>=2;
+  const canSep = state.articulos.length>=2 && state.metric!=='precio';
   const sb=$('sepArt');
   sb.style.display = canSep?'inline-block':'none';
   if(!canSep) state.separarArt=false;
@@ -1565,7 +1618,7 @@ function renderCmp(){
       <div class="cc-d ${d?d.cls:''}">${d?d.txt:''}</div>
       <div class="cc-track"><div class="cc-bar k${c.j}" data-h="${h}" style="height:${old[id]||0}%"></div></div>
       <div class="cc-l">${esc(lbl)}</div>
-      <div class="cc-avg">${unid?avg.toFixed(1).replace('.',','):shortNum(avg)}/día</div></div>`;
+      <div class="cc-avg">${state.metric==='precio'?fmt(((c.data||{}).total||{}).unidades||0)+' u':(unid?avg.toFixed(1).replace('.',','):shortNum(avg))+'/día'}</div></div>`;
   }).join('');
   box._h=now; settle(box);
   $('cmpNote').textContent=cutNote()||'tocá uno para ir a ese período';
@@ -1573,13 +1626,242 @@ function renderCmp(){
   box.querySelectorAll('.cc:not(.cur)').forEach(c=>c.onclick=()=>{ go(-(+c.dataset.j)); });
 }
 
+// ── 💲 PRECIO POR UNIDAD ─────────────────────────────────────────────────────
+// Para saber si se vende más (o menos) por el precio o por otra cosa (temporada).
+// Datos: /precios → filas = día × cuenta × precio (con lo que realmente se cobró cada unidad)
+// y /precios/ventanas → lo que vendió el resto de la cuenta en cada tramo. Se compara SOLO contra los artículos
+// que no cambiaron de precio (en dic-2026 Chaya subió casi todo: comparar contra la cuenta entera engañaba).
+// Los packs no cuentan (ahí la plata se reparte entre las prendas y el precio no es el real).
+const PX={art:null, gran:null, granKey:'', d:null};
+const PX_COL={Mikra:'#FFE600', Mirados24:'#40c4ff', TiendaNube:'#d070ff'};
+const PX_CAMBIO=3;    // % de diferencia para decir "cambió el precio"
+const PX_MIN_U=10;    // con menos ventas que esto no se opina
+const pxCol=c=>PX_COL[c]||'#00e676';
+const pxPlata=v=>v?'$'+fmt(Math.round(v/10)*10):'—';
+const pxUD=v=>(v>=10?Math.round(v).toString():v.toFixed(1).replace('.',','));
+const pxPct=(a,b)=>b?(a-b)/b*100:null;
+const pxDot=c=>`<i class="px-dot" style="background:${pxCol(c)}"></i>`;
+const pxFlecha=p=>p==null?'':(Math.abs(p)<1?'<b class="eq">=</b>':`<b class="${p>0?'up':'dn'}">${p>0?'▲':'▼'} ${fmtPct(p)}</b>`);
+const pxFlechaP=p=>pxFlecha(p).replace(/class="(up|dn|eq)"/,'class="pp"');   // el precio va sin verde/rojo: subir no es "bueno"
+const pxVk=t=>t.desde+':'+t.hasta;
+// Cuánto se movieron, de un tramo al otro, los artículos de la cuenta que siguieron al mismo precio. null = no hay con qué comparar.
+function pxTestigo(c, a, b){
+  const V=PX.d.V||{}, A=V[pxVk(a)], B=V[pxVk(b)]; if(!A||!B) return null;
+  const m={}; A.forEach(x=>{ if(x.c===c&&x.n!==PX.d.art) m[x.n]=x; });
+  let ua=0,ub=0,k=0;
+  B.forEach(x=>{ const y=x.c===c&&m[x.n]; if(!y||y.u+x.u<10||Math.abs(pxPct(x.p,y.p))>=PX_CAMBIO) return; ua+=y.u; ub+=x.u; k++; });
+  return k>=3&&ua>=30?pxPct(ub/b.n,ua/a.n):null;
+}
+const pxCuentas=()=>state.cuenta?[state.cuenta]:RAW_CUENTAS.filter(c=>c!=='TiendaNube');
+function pxFetch(art, r){
+  const q=filtParams(r); q.delete('cuenta'); q.set('articulos',art);
+  return cachedJSON(WORKER_URL+'/precios?'+q);
+}
+// Suma ventas de una cuenta entre dos fechas.
+function pxSuma(d, c, desde, hasta){
+  let u=0,v=0,k=0;
+  d.filas.forEach(f=>{ if(f.c===c && f.d>=desde && f.d<=hasta){ if(f.k) k+=f.u; else { u+=f.u; v+=f.u*f.p; } } });
+  const n=Math.max(1,daysBetween(desde,hasta));
+  return {u, p:u?v/u:0, ud:u/n, k, kd:k/n, n, desde, hasta};
+}
+// Parte el período en tramos donde el precio se mantuvo parejo.
+function pxTramos(d, c, desde, hasta){
+  const L=daysBetween(desde,hasta), minD=Math.max(Math.min(5,Math.floor(L/3)),Math.round(L/30));
+  const dias=Array.from({length:L},(_,i)=>({d:addDays(desde,i),u:0,v:0})), ix={};
+  dias.forEach((x,i)=>ix[x.d]=i);
+  d.filas.forEach(f=>{ if(f.c===c && !f.k && ix[f.d]!=null){ const x=dias[ix[f.d]]; x.u+=f.u; x.v+=f.u*f.p; } });
+  const U=[0],V=[0]; dias.forEach((x,i)=>{U.push(U[i]+x.u);V.push(V[i]+x.v);});
+  const media=(a,b)=>{const u=U[b]-U[a]; return u?(V[b]-V[a])/u:0;};
+  const cortes=[];
+  (function partir(a,b){
+    let mejor=null, g0=0;
+    for(let m=a+minD;m<=b-minD;m++){
+      const u1=U[m]-U[a], u2=U[b]-U[m]; if(u1<4||u2<4) continue;
+      const p1=media(a,m), p2=media(m,b), g=u1*u2/(u1+u2)*(p1-p2)*(p1-p2);
+      if(g>g0){ g0=g; mejor={m,p1,p2}; }
+    }
+    if(!mejor || Math.abs(pxPct(mejor.p2,mejor.p1))<PX_CAMBIO) return;
+    cortes.push(mejor.m); partir(a,mejor.m); partir(mejor.m,b);
+  })(0,L);
+  cortes.sort((a,b)=>a-b);
+  // Si dos tramos vecinos quedaron casi al mismo precio, se juntan.
+  for(let i=0;i<cortes.length;){
+    const a=i?cortes[i-1]:0, m=cortes[i], b=i+1<cortes.length?cortes[i+1]:L;
+    if(Math.abs(pxPct(media(m,b),media(a,m)))<PX_CAMBIO){ cortes.splice(i,1); i=0; } else i++;
+  }
+  const lim=[0,...cortes,L];
+  return lim.slice(0,-1).map((a,i)=>pxSuma(d,c,dias[a].d,dias[lim[i+1]-1].d));
+}
+// Compara dos tramos y dice, en criollo, si parece por el precio.
+function pxOpinion(c, a, b){
+  const dp=pxPct(b.p,a.p), du=pxPct(b.ud,a.ud), dr=pxTestigo(c,a,b);
+  if(a.u+b.u<2*PX_MIN_U || dp==null || du==null) return {ic:'🤷', t:'Muy pocas ventas para saber', dp,du,dr:null};
+  if(du<=-15 && b.kd-a.kd>=(a.ud-b.ud)/2) return {ic:'📦', t:'Suelto se vende menos, pero ahora sale más en packs', dp,du,dr};
+  const sube=dp>=PX_CAMBIO, baja=dp<=-PX_CAMBIO, mas=du>0?'más':'menos'; let ic,t;
+  if(!sube&&!baja && Math.abs(du)<15) return {ic:'➖', t:'El precio y las ventas siguen parejos', dp,du,dr};
+  if(dr==null){   // sin testigo: se cuenta lo que pasó, sin echarle la culpa a nada
+    if(sube) t=Math.abs(du)<15?'Subió el precio y se vende parecido':(du<0?'Subió el precio y se vende menos, pero no hay con qué comparar: puede ser el precio o la temporada':'Subió el precio y se vende más: no es por el precio');
+    else if(baja) t=Math.abs(du)<15?'Bajó el precio y se vende parecido':(du>0?'Bajó el precio y se vende más, pero no hay con qué comparar: puede ser el precio o la temporada':'Bajó el precio y se vende menos: no es por el precio');
+    else t=`Se vende ${mas} con el mismo precio: no es por el precio`;
+    return {ic:'❔',t,dp,du,dr};
+  }
+  const rel=((1+du/100)/(1+dr/100)-1)*100;   // cuánto cambió de más que lo que siguió al mismo precio
+  if(sube){
+    if(rel<=-15){ ic='💲'; t='Parece que la suba de precio frenó las ventas'; }
+    else if(rel>=15){ ic='🌡️'; t='Subió el precio y le fue mejor que al resto: el precio no la frenó'; }
+    else { ic='💪'; t='Aguantó la suba: se movió igual que lo que no cambió de precio'; }
+  }else if(baja){
+    if(rel>=15){ ic='💲'; t='Parece que la baja de precio ayudó a vender más'; }
+    else if(rel<=-15){ ic='🌡️'; t='Bajó el precio y le fue peor que al resto: el problema parece no ser el precio'; }
+    else { ic='😐'; t='Bajar el precio no cambió mucho: se movió igual que el resto'; }
+  }else{
+    ic='🌡️'; t=Math.abs(rel)<15?`Se vende ${mas}, pero no es por el precio: el resto se movió igual (temporada)`:`Se vende ${mas} con el mismo precio: no es por el precio (temporada, stock u otra cosa)`;
+  }
+  return {ic,t,dp,du,dr,rel};
+}
+// Junta precios casi iguales ($14.850, $14.895, $14.915…) en un solo renglón.
+function pxGrupos(d, c, desde, hasta){
+  const m={}; d.filas.forEach(f=>{ if(f.c===c&&!f.k&&f.d>=desde&&f.d<=hasta){ const x=m[f.p]=m[f.p]||{p:f.p,u:0,a:f.d,b:f.d}; x.u+=f.u; if(f.d<x.a)x.a=f.d; if(f.d>x.b)x.b=f.d; } });
+  const G=[]; Object.values(m).sort((a,b)=>a.p-b.p).forEach(x=>{
+    const g=G[G.length-1];
+    if(g && x.p<=g.min*1.02){ g.u+=x.u; g.v+=x.u*x.p; g.max=x.p; if(x.a<g.a)g.a=x.a; if(x.b>g.b)g.b=x.b; }
+    else G.push({min:x.p,max:x.p,u:x.u,v:x.u*x.p,a:x.a,b:x.b});
+  });
+  return G.map(g=>({...g,p:g.v/g.u}));
+}
+// Con más de ~10 meses a la vista las fechas llevan el año (si no, "1 oct–15 may" no se entiende).
+const pxRango=r=>PX.d&&daysBetween(PX.d.desde,PX.d.hasta)>300?fmtDia(r.desde)+' '+r.desde.slice(2,4)+' – '+fmtDia(r.hasta)+' '+r.hasta.slice(2,4):shortRange(r);
+async function renderPrecios(my){
+  const pnl=$('pxPanel'), box=$('pxBody');
+  if(state.metric!=='precio'){ pnl.style.display='none'; return; }
+  pnl.style.display='';
+  if(!state.articulos.length){
+    box.innerHTML='<div class="px-empty">👇 <b>Tocá un artículo</b> de la lista de abajo para ver a qué precio se vendió, cuándo cambió y si eso movió las ventas.</div>'; return;
+  }
+  if(!state.articulos.includes(PX.art)) PX.art=state.articulos[0];
+  const art=PX.art; let desde=state.desde, hasta=state.hasta;
+  try{
+    // Se piden de una el período y el anterior del mismo largo, y aparte los mismos días del año pasado.
+    const L0=desde?daysBetween(desde,hasta):0;
+    const [d,y]=await Promise.all([
+      pxFetch(art,{desde:desde?addDays(desde,-L0):null,hasta}),
+      desde&&L0<=366?pxFetch(art,{desde:addDays(desde,-364),hasta:addDays(hasta,-364)}).catch(()=>null):null]);
+    if(my!==_seq) return;
+    if(!desde) desde=d.filas.length?d.filas.reduce((m,f)=>f.d<m?f.d:m,hasta):hasta;
+    if(d.ult && d.ult<hasta && d.ult>=desde) hasta=d.ult;    // los días todavía sin cargar no cuentan como "0 ventas"
+    // Período, anterior y tramos de cada cuenta; después se trae cómo le fue al resto en esas mismas fechas.
+    const act=pxCuentas().map(c=>({c, now:pxSuma(d,c,desde,hasta), tr:pxTramos(d,c,desde,hasta).slice(-7),
+      prev:L0?pxSuma(d,c,addDays(desde,-L0),addDays(desde,-1)):null,
+      yr:y?pxSuma(y,c,addDays(desde,-364),addDays(hasta,-364)):null}));
+    const vs=[...new Set(act.filter(a=>a.now.u).flatMap(a=>[a.now,...(a.prev?[a.prev]:[]),...(a.tr.length>1?a.tr:[])].map(pxVk)))].sort();
+    const V=vs.length>1?(await cachedJSON(WORKER_URL+'/precios/ventanas?v='+vs.join(','))).ventanas:{};
+    if(my!==_seq) return;
+    PX.d={d,desde,hasta,L0,art,act,V}; drawPrecios();
+  }catch(e){
+    if(my!==_seq) return;
+    box.innerHTML='<div class="px-empty">No se pudieron cargar los precios<br><button class="err-btn" id="pxRetry">↻ reintentar</button></div>';
+    $('pxRetry').onclick=()=>renderPrecios(_seq);
+  }
+}
+function drawPrecios(){
+  const {d,desde,hasta,L0,art,act}=PX.d, box=$('pxBody'), cs=pxCuentas(), L=daysBetween(desde,hasta);
+  let h='';
+  if(state.articulos.length>1) h+='<div class="px-arts">'+state.articulos.map(a=>`<button class="chip${a===art?' active':''}" data-a="${encodeURIComponent(a)}">${esc(a)}</button>`).join('')+'</div>';
+  const con=act.filter(a=>a.now.u>0);
+  if(!con.length){ box.innerHTML=h+'<div class="px-empty">No hay ventas por unidad de este artículo en estos días.'+(d.ult?`<br>Las ventas están cargadas hasta el ${fmtDia(d.ult)}.`:'')+'</div>'; pxBindArts(); return; }
+  // 1) Diferencia entre cuentas
+  const [A,B]=act;
+  if(act.length===2 && A.now.u && B.now.u){
+    const [cara,barata]=A.now.p>=B.now.p?[A,B]:[B,A], dif=cara.now.p-barata.now.p, pc=pxPct(cara.now.p,barata.now.p);
+    const [mas,menos]=A.now.u>=B.now.u?[A,B]:[B,A], r=mas.now.u/menos.now.u, N=x=>esc(cuentaLabel(x.c));
+    h+=`<div class="px-ver"><div class="px-vt">${N(A)} y ${N(B)}</div>`+
+      (Math.abs(pc)<2?'Las dos vendieron casi al <b>mismo precio</b>. ':`<b>${N(cara)}</b> estuvo <b>${pxPlata(dif)} más cara</b> (${fmtPct(pc)}). `)+
+      (r<1.1?'Vendieron casi lo mismo.':`<b>${N(mas)}</b> vendió ${r>=1.8?`<b>${r.toFixed(1).replace('.0','').replace('.',',')} veces</b> lo que ${N(menos)}`:`<b>${fmtPct((r-1)*100)} más</b> que ${N(menos)}`}: ${fmt(mas.now.u)} contra ${fmt(menos.now.u)} u.`)+'</div>';
+  }
+  // 2) Una tarjeta por cuenta
+  h+='<div class="px-cards">'+act.map(a=>{
+    if(!a.now.u) return `<div class="px-card"><div class="px-ct">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div><div class="px-foot">No vendió en estos días.</div></div>`;
+    const P=a.prev&&a.prev.u?a.prev:null, o=P?pxOpinion(a.c,P,a.now):null, Y=a.yr&&a.yr.u>=5?a.yr:null;
+    return `<div class="px-card"><div class="px-ct">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div><div class="px-duo">`+
+      `<div><div class="px-n">${pxPlata(a.now.p)}</div><div class="px-l">precio promedio ${P?pxFlechaP(o.dp):''}</div></div>`+
+      `<div><div class="px-n">${pxUD(a.now.ud)}</div><div class="px-l">u por día ${P?pxFlecha(o.du):''}</div></div></div>`+
+      (P?`<div class="px-foot" style="color:var(--text);font-size:13px">${o.ic} ${o.t}.</div><div class="px-foot">Los ${L0} días de antes: ${pxPlata(P.p)} y ${pxUD(P.ud)} por día.`+
+        (o.dr!=null?` Lo que no cambió de precio en la cuenta: ${pxFlecha(o.dr)}`:'')+'</div>':'')+
+      (a.now.k?`<div class="px-foot">📦 Además salieron ${fmt(a.now.k)} u en packs${P?` (${pxUD(a.now.kd)} por día, antes ${pxUD(P.kd)})`:''}.</div>`:'')+
+      (Y?`<div class="px-foot">Hace un año, mismos días: ${pxPlata(Y.p)} y ${pxUD(Y.ud)} por día.</div>`:'')+'</div>';
+  }).join('')+'</div>';
+  // 3) Dibujo
+  const key=desde+hasta; if(PX.granKey!==key){ PX.granKey=key; PX.gran=L<=45?'dia':(L<=200?'sem':'mes'); }
+  const ops=[['dia','Por día',L<=120],['sem','Por semana',L>=14&&L<=800],['mes','Por mes',L>=60]].filter(o=>o[2]);
+  h+=`<div class="px-h"><span>Precio arriba, unidades abajo</span><div class="chart-modes" id="pxGran">${ops.map(o=>`<button class="cm${PX.gran===o[0]?' active':''}" data-g="${o[0]}">${o[1]}</button>`).join('')}</div></div>`+
+    '<div class="px-read" id="pxRead"></div><div class="px-graf" id="pxGraf"></div>';
+  // 4) A qué precio se vendió
+  h+='<div class="px-h">A qué precio se vendió</div>'+con.map(a=>{
+    const G=pxGrupos(d,a.c,desde,hasta).sort((p,q)=>q.p-p.p), mx=Math.max(...G.map(g=>g.u));
+    const grandes=G.filter(g=>g.u/a.now.u>=0.02), chicos=G.filter(g=>g.u/a.now.u<0.02), uc=chicos.reduce((s,g)=>s+g.u,0);
+    return `<div class="px-acc">${pxDot(a.c)}${esc(cuentaLabel(a.c))} · ${fmt(a.now.u)} u</div>`+grandes.map(g=>
+      `<div class="px-row" title="de ${pxPlata(g.min)} a ${pxPlata(g.max)}"><div class="p">${'$'+fmt(Math.round(g.p/100)*100)}</div><div class="t"><i style="width:${Math.max(2,g.u/mx*100)}%;background:${pxCol(a.c)}"></i></div>`+
+      `<div class="u">${fmt(g.u)} u <small>${Math.round(g.u/a.now.u*100)}%</small></div><div class="f">${pxRango({desde:g.a,hasta:g.b})}</div></div>`).join('')+
+      (uc?`<div class="px-foot">y ${fmt(uc)} u sueltas a otros precios (de ${pxPlata(Math.min(...chicos.map(g=>g.min)))} a ${pxPlata(Math.max(...chicos.map(g=>g.max)))})</div>`:'');
+  }).join('');
+  // 5) Cada cambio de precio
+  h+='<div class="px-h">Qué pasó cada vez que cambió el precio</div>'+con.map(a=>{
+    const T=a.tr, ini=Math.max(0,T.length-6);
+    let s=`<div class="px-acc">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div>`;
+    if(T.length<2) return s+`<div class="px-foot">En estos días el precio promedio casi no cambió (${pxPlata(a.now.p)}). Para ver cambios más viejos, elegí un período más largo.</div>`;
+    return s+T.slice(ini).map((t,i)=>{ const p=T[ini+i-1], o=p?pxOpinion(a.c,p,t):null;
+      return `<div class="px-tr" style="--c:${pxCol(a.c)}"><div class="r1"><span>${pxRango(t)}</span><span><b>${pxPlata(t.p)}</b> ${o?pxFlechaP(o.dp):''}</span><span><b>${pxUD(t.ud)}</b> por día ${o?pxFlecha(o.du):''}</span></div>`+
+        (o?`<div class="v">${o.ic} ${o.t}${o.dr!=null&&o.ic!=='🤷'?` · lo que no cambió de precio ${pxFlecha(o.dr)}`:''}</div>`:'')+'</div>'; }).join('');
+  }).join('');
+  const pk=d.filas.reduce((s,f)=>s+(f.k&&cs.includes(f.c)&&f.d>=desde&&f.d<=hasta?f.u:0),0);
+  h+=`<div class="px-note">El precio es lo que se cobró de verdad por cada unidad, con la promo ya descontada. Para saber si es por el precio, se compara con los artículos de la misma cuenta que siguieron al mismo precio: si esos también bajaron, es la temporada. No sabe si te quedaste sin stock.`+
+    (pk?` No cuenta ${fmt(pk)} u que salieron en packs.`:'')+(state.cuenta?'':' Tienda Nube se ve aparte, tocándola arriba.')+'</div>';
+  box.innerHTML=h; pxBindArts();
+  $('pxGran').querySelectorAll('.cm').forEach(b=>b.onclick=()=>{ PX.gran=b.dataset.g; $('pxGran').querySelectorAll('.cm').forEach(c=>c.classList.toggle('active',c===b)); pxGraf(cs); });
+  pxGraf(cs);
+}
+function pxBindArts(){ $('pxBody').querySelectorAll('.px-arts .chip').forEach(b=>b.onclick=()=>{ PX.art=decodeURIComponent(b.dataset.a); renderPrecios(_seq); }); }
+function pxGraf(cs){
+  const {d,desde,hasta}=PX.d, el=$('pxGraf'); if(!el) return;
+  // Casilleros: día, semana (de 7 en 7, la última termina en el último día) o mes.
+  const B=[];
+  if(PX.gran==='mes'){ for(let a=desde;a<=hasta;){ const x=parseISO(a), f=isoOf(new Date(x.getFullYear(),x.getMonth()+1,0)); const b=f<hasta?f:hasta; B.push({a,b}); a=addDays(b,1); } }
+  else { const n=PX.gran==='sem'?7:1; for(let b=hasta;b>=desde;b=addDays(b,-n)){ const a=addDays(b,-(n-1)); B.unshift({a:a<desde?desde:a,b}); } }
+  const N=B.length, S=cs.map(c=>({c,v:B.map(()=>({u:0,v:0}))}));
+  const ubic=f=>{ let lo=0,hi=N-1; while(lo<hi){ const m=(lo+hi)>>1; if(B[m].b<f) lo=m+1; else hi=m; } return lo; };
+  d.filas.forEach(f=>{ if(f.k||f.d<desde||f.d>hasta) return; const s=S.find(x=>x.c===f.c); if(!s) return; const q=s.v[ubic(f.d)]; q.u+=f.u; q.v+=f.u*f.p; });
+  const W=Math.max(280,el.clientWidth), ml=44, HP=120, HU=58, G=16, H=HP+G+cs.length*(HU+G)+12, cw=(W-ml)/N, X=i=>ml+cw*(i+.5);
+  const ps=S.flatMap(s=>s.v.filter(q=>q.u).map(q=>q.v/q.u));
+  let lo=Math.min(...ps), hi=Math.max(...ps); const pad=Math.max((hi-lo)*.15,hi*.03); lo-=pad; hi+=pad;
+  const Y=p=>6+(hi-p)/(hi-lo)*(HP-12), mu=Math.max(1,...S.flatMap(s=>s.v.map(q=>q.u)));
+  let g=`<svg viewBox="0 0 ${W} ${H}" height="${H}"><rect id="pxHl" x="-99" y="0" width="${cw}" height="${H-14}" fill="rgba(255,255,255,.08)"/>`;
+  [.1,.5,.9].forEach(f=>{ const p=lo+(hi-lo)*f; g+=`<line class="g" x1="${ml}" x2="${W}" y1="${Y(p)}" y2="${Y(p)}"/><text x="${ml-5}" y="${Y(p)+3}" text-anchor="end">$${(p/1000).toFixed(1).replace('.',',')}k</text>`; });
+  S.forEach(s=>{ const pts=s.v.map((q,i)=>q.u?[X(i),Y(q.v/q.u)]:null).filter(Boolean);
+    g+=`<polyline fill="none" stroke="${pxCol(s.c)}" stroke-width="2.2" stroke-linejoin="round" points="${pts.map(p=>p.map(n=>n.toFixed(1)).join(',')).join(' ')}"/>`;
+    if(N<=62) g+=pts.map(p=>`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="2.6" fill="${pxCol(s.c)}"/>`).join(''); });
+  S.forEach((s,k)=>{ const y0=HP+G+k*(HU+G)+HU;
+    g+=`<line class="g" x1="${ml}" x2="${W}" y1="${y0}" y2="${y0}"/><text x="${ml-5}" y="${y0-HU+10}" text-anchor="end">${fmt(mu)} u</text><text x="${ml+2}" y="${y0-HU-3}" style="fill:${pxCol(s.c)}">${esc(cuentaLabel(s.c))}</text>`+
+      s.v.map((q,i)=>q.u?`<rect x="${(ml+cw*i+cw*.13).toFixed(1)}" y="${(y0-q.u/mu*HU).toFixed(1)}" width="${(cw*.74).toFixed(1)}" height="${(q.u/mu*HU).toFixed(1)}" rx="1.5" fill="${pxCol(s.c)}" opacity=".85"/>`:'').join(''); });
+  const cab=Math.max(1,Math.ceil(N/Math.floor((W-ml)/46)));
+  B.forEach((b,i)=>{ if((N-1-i)%cab) return; const x=parseISO(b.a); g+=`<text x="${Math.min(X(i),W-16)}" y="${H-1}" text-anchor="middle">${PX.gran==='mes'?mesLbl(b.a.slice(0,7)):x.getDate()+'/'+(x.getMonth()+1)}</text>`; });
+  el.innerHTML=g+'</svg>';
+  const leer=i=>{ const hl=$('pxHl');
+    if(i==null){ hl.setAttribute('x',-99); $('pxRead').innerHTML=`<span>tocá ${PX.gran==='dia'?'un día':PX.gran==='sem'?'una semana':'un mes'} para ver el precio y las unidades</span>`; return; }
+    hl.setAttribute('x',ml+cw*i);
+    $('pxRead').innerHTML=`<span><b>${B[i].a===B[i].b?DIAS[parseISO(B[i].a).getDay()]+' ':''}${shortRange({desde:B[i].a,hasta:B[i].b})}</b></span>`+S.map(s=>{const q=s.v[i]; return `<span>${pxDot(s.c)} ${esc(cuentaLabel(s.c))} ${q.u?`<b>${pxPlata(q.v/q.u)}</b> · <b>${fmt(q.u)} u</b>`:'sin ventas'}</span>`;}).join(''); };
+  const donde=e=>{ const r=el.getBoundingClientRect(); return Math.max(0,Math.min(N-1,Math.floor(((e.clientX-r.left)/r.width*W-ml)/cw))); };
+  el.onpointermove=e=>leer(donde(e)); el.onpointerdown=e=>leer(donde(e)); el.onpointerleave=e=>{ if(e.pointerType==='mouse') leer(null); };
+  leer(null);
+}
+let _pxRz=null; window.addEventListener('resize',()=>{ clearTimeout(_pxRz); _pxRz=setTimeout(()=>{ if(state.metric==='precio'&&PX.d&&$('pxGraf')) pxGraf(pxCuentas()); },200); });
+
 // ── DÍA POR DÍA (actual en barras + anteriores en líneas) ────────────────────
 let _dailyMode='dia', _dailyState=null;
 try{ _dailyMode=localStorage.getItem('dailyMode')||'dia'; }catch(e){}
 async function renderDaily(my){
   const pnl=$('dailyPanel');
   const L=state.desde?daysBetween(state.desde,state.hasta):0;
-  if(!state.desde || L<2 || L>92){ pnl.style.display='none'; return; }
+  if(!state.desde || L<2 || L>92 || state.metric==='precio'){ pnl.style.display='none'; return; }
   const ranges=[{desde:state.desde,hasta:state.hasta}, ...state._cmp];
   const minD=ranges.reduce((m,r)=>r.desde<m?r.desde:m, state.desde);
   const maxH=ranges.reduce((m,r)=>r.hasta>m?r.hasta:m, state.hasta);
@@ -1665,14 +1947,14 @@ $('dailyModes').querySelectorAll('.cm').forEach(b=>{
 
 // ── GRÁFICO DE EVOLUCIÓN ─────────────────────────────────────────────────────
 function fetchSerie(){
-  return cachedJSON(WORKER_URL+'/serie?'+filtParams(null)).then(d=>d.serie||[]).catch(()=>[]);
+  return cachedJSON(WORKER_URL+'/serie?'+filtParams(null,pxExtra())).then(d=>(d.serie||[]).map(conPrecio)).catch(()=>[]);
 }
 // Serie separada por cuenta (para "Cuentas"). Ignora el filtro de cuenta
 // (queremos ver todas), pero respeta color/artículo. Una consulta por cuenta.
 async function fetchSerieCuenta(){
   const results=await Promise.all(RAW_CUENTAS.map(cta=>{
-    const q=filtParams(null); q.set('cuenta',cta);
-    return cachedJSON(WORKER_URL+'/serie?'+q).then(d=>(d.serie||[]).map(m=>({...m,cuenta:cta}))).catch(()=>[]);
+    const q=filtParams(null,state.metric==='precio'?{sinPacks:1}:null); q.set('cuenta',cta);
+    return cachedJSON(WORKER_URL+'/serie?'+q).then(d=>(d.serie||[]).map(m=>conPrecio({...m,cuenta:cta}))).catch(()=>[]);
   }));
   return results.flat();
 }
