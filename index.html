@@ -689,6 +689,12 @@ body.px-solo .hm-plata, body.px-solo #cmpPanel, body.px-solo .p-chart{display:no
 .px-stk.ok{border-color:rgba(0,230,118,.45);background:rgba(0,230,118,.06);}
 .px-s .ch .v small{font-size:13px;font-weight:400;color:var(--muted-2);font-family:'Space Grotesk',sans-serif;}
 .px-s .pr{font-size:13.5px;line-height:1.35;margin-top:6px;} .px-s .pr b{font-family:'Space Mono',monospace;white-space:nowrap;} .px-s .pr .an{display:block;}
+.px-tot{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:10px;} .px-tot .q{font-size:13px;color:var(--muted-2);}
+.px-tot .n{font-family:'Space Mono',monospace;font-size:32px;font-weight:700;line-height:1.15;} .px-tot .an{font-size:12.5px;color:var(--muted-2);line-height:1.35;}
+.px-verpor{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 12px;} .px-verpor span{flex-basis:100%;font-size:13px;color:var(--muted-2);}
+.px-verpor button{flex:1;min-height:44px;padding:0 6px;border-radius:10px;border:1px solid var(--border-bright);background:none;color:var(--text);font:600 14px 'Space Grotesk',sans-serif;cursor:pointer;}
+.px-verpor button.on{background:var(--yellow);border-color:var(--yellow);color:#111;}
+.px-s .tt{display:flex;flex-wrap:wrap;gap:4px 18px;margin:4px 0 3px;}
 .px-vs{margin-top:12px;padding:9px 10px;border-radius:10px;background:rgba(64,196,255,.1);border:1px solid rgba(64,196,255,.4);font-size:13px;line-height:1.35;}
 .px-vs .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0 5px;color:#bfe9ff;}
 .px-vs .r b{font-family:'Space Mono',monospace;font-size:14px;white-space:nowrap;}
@@ -1699,6 +1705,12 @@ const PX_MIN_U=10;    // con menos ventas que esto no se opina
 const pxCol=c=>PX_COL[c]||'#00e676';
 const pxPlata=v=>v?'$'+fmt(Math.round(v/10)*10):'—';
 const pxUD=v=>(v>=10?Math.round(v).toString():v.toFixed(1).replace('.',','));
+// Promedio por día, por semana (×7) o por mes (×30): lo elige el usuario con los tres botones y queda guardado.
+const PX_VER={dia:[1,'por día'],sem:[7,'por semana'],mes:[30,'por mes']};
+let pxVer=PX_VER[localStorage.getItem('px_ver')]?localStorage.getItem('px_ver'):'dia';
+const pxR=ud=>{ const v=ud*PX_VER[pxVer][0]; return v>=10?fmt(Math.round(v)):pxUD(v); }, pxPor=()=>PX_VER[pxVer][1];
+// Lo que se cobró por prenda en promedio, contando sueltas y packs.
+const pxMedio=L=>{ const u=L.reduce((s,x)=>s+x.u,0); return u?L.reduce((s,x)=>s+x.s*x.p+x.k*x.kp,0)/u:0; };
 const pxPct=(a,b)=>b?(a-b)/b*100:null;
 const pxDot=c=>`<i class="px-dot" style="background:${pxCol(c)}"></i>`;
 const pxFlecha=p=>p==null?'':(Math.abs(p)<1?'<b class="eq">=</b>':`<b class="${p>0?'up':'dn'}">${p>0?'▲':'▼'} ${fmtPct(p)}</b>`);
@@ -1982,32 +1994,37 @@ function drawPrecios(){
   const filas=Object.values(fm).sort((p,r)=>p.o-r.o||(p.k<r.k?-1:1));
   // 0) Lo simple: las cuentas una al lado de la otra, cada dato con su ▲ verde / ▼ rojo, y una conclusión corta.
   // El borde es verde si vende más y rojo si vende menos. Todo lo demás queda detrás de "Ver detalle".
-  if(L0) h+=`<div class="px-per">${pxRango({desde,hasta})}, comparado con ${pxRango({desde:addDays(desde,-L0),hasta:addDays(desde,-1)})}</div>`;
+  const q=v=>v?'$'+fmt(Math.round(v/100)*100):'—';
+  if(act.length>1){ const N=act.map(a=>a.now), B=act.map(a=>a.prev).filter(x=>x&&x.u), u=N.reduce((s,x)=>s+x.u,0), ud=N.reduce((s,x)=>s+x.ud,0), ub=B.reduce((s,x)=>s+x.ud,0), uB=B.reduce((s,x)=>s+x.u,0), pk=N.some(x=>x.k);
+    h+=`<div class="px-tot"><div><div class="q">Vendidas en total</div><div class="n">${fmt(u)}</div>${uB?`<div class="an">${pxFlecha(pxPct(ud,ub))}${L!==L0?' por día':''} · antes ${fmt(uB)}</div>`:''}</div><div><div class="q">Precio de cada una</div><div class="n">${q(pxMedio(N))}</div><div class="an">${pk?'promedio de sueltas y packs':'promedio'}${B.length?` · antes ${q(pxMedio(B))}`:''}</div></div></div>`; }
+  if(L0) h+=`<div class="px-per">${pxRango({desde,hasta})}${L!==L0?` (${L} días)`:''}, comparado con ${pxRango({desde:addDays(desde,-L0),hasta:addDays(desde,-1)})}${L!==L0?` (${L0} días)`:''}</div>`;
+  h+='<div class="px-verpor"><span>Ver promedio</span>'+Object.entries(PX_VER).map(([k,v])=>`<button class="${pxVer===k?'on':''}" data-v="${k}">${v[1][0].toUpperCase()+v[1].slice(1)}</button>`).join('')+'</div>';
   h+='<div class="px-par">'+act.map(a=>{
     const cab=x=>`<div class="px-s ${x}"><div class="cta">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div>`;
     if(!a.now.u) return cab('')+'<div class="co">No vendió en estos días.</div></div>';
     const P=a.prev&&a.prev.u?a.prev:null, C=pxCanales(a.c,a.now), CP=P?pxCanales(a.c,P):{};
     const o=P?pxOpinion(a.c,P,a.now,a.now.k||P.k?pxCambioReal(CP,C):null):null, uP=P?P.u:0;
-    const q=v=>v?'$'+fmt(Math.round(v/100)*100):'—';
     // Orden FIJO en todas las cuentas: suelta, packs de menor a mayor, conjuntos. Nunca según lo que más vende.
     const todos=[...new Set([...Object.keys(C),...Object.keys(CP)])].map(k=>({k,x:C[k],y:CP[k]}));
     const ver=filas.map(f=>({...f,x:C[f.k],y:CP[f.k]})), resto=todos.filter(t=>!ver.some(v=>v.k===t.k)).reduce((n,t)=>n+(t.x?t.x.u:0),0);
     const solo=ver.length===1&&ver[0].k==='suelta';
     // Una forma de venta (suelta, pack x3…): precio, cuánto se lleva del total y cuánto sale por día.
     const canal=({x,y,lbl,k})=>{ const pr=t=>t?(t.conj?t.pp:t.pu):0, fp=y&&x&&y.u>=3&&x.u>=3?pxFlecha(pxPct(pr(x),pr(y))):'';
-      if(solo) return `<div class="ch"><div class="ct"><span>Precio</span></div><div class="v">${q(pr(x))} ${fp}</div>${y?`<div class="an">antes ${q(pr(y))}</div>`:''}</div>`;
+      if(solo) return '';   // el precio ya está arriba, al lado del total
       return `<div class="ch"><div class="ct"><span>${esc(lbl)}</span><span class="pc">${x?Math.round(x.u/a.now.u*100):0}%</span></div>`+
         `<div class="px-mix"><i style="width:${x?x.u/a.now.u*100:0}%;background:${pxCol(a.c)}"></i></div>`+
-        (!x?`<div class="an">${y?`ahora no vendió · antes ${pxUD(y.ud)} por día`:'no vende así'}</div>`:
-        `<div class="v">${pxUD(x.ud)}<small> por día</small> ${y&&x.u+y.u>=10?pxFlecha(pxPct(x.ud,y.ud)):''}</div>${y?`<div class="an">antes ${pxUD(y.ud)}</div>`:''}`+
+        (!x?`<div class="an">${y?`ahora no vendió · antes ${pxR(y.ud)} ${pxPor()}`:'no vende así'}</div>`:
+        `<div class="v">${pxR(x.ud)}<small> ${pxPor()}</small> ${y&&x.u+y.u>=10?pxFlecha(pxPct(x.ud,y.ud)):''}</div>${y?`<div class="an">antes ${pxR(y.ud)}</div>`:''}`+
         (k==='suelta'?`<div class="pr">Cada una <b>${q(x.pu)}</b> ${fp}${y?`<span class="an">antes ${q(y.pu)}</span>`:''}</div>`:
           `<div class="pr">${x.conj?'El conjunto':'El pack'} <b>${q(x.pp)}</b> ${fp}${y?`<span class="an">antes ${q(y.pp)}</span>`:''}</div>${x.conj?'':`<div class="pr">Cada una <b>${q(x.pu)}</b>${y?`<span class="an">antes ${q(y.pu)}</span>`:''}</div>`}`))+'</div>'; };
     return cab(o&&o.du!=null&&Math.abs(o.du)>=5?(o.du>0?'sube':'baja'):'')+
-      `<div class="q">Vende por día${solo?'':' en total'}</div><div class="v gr">${pxUD(a.now.ud)} ${o?pxFlecha(o.du):''}</div>${P?`<div class="an">antes ${pxUD(P.ud)} · total ${fmt(a.now.u)} u</div>`:`<div class="an">total ${fmt(a.now.u)} u</div>`}`+
+      `<div class="tt"><div><div class="v">${fmt(a.now.u)}</div><div class="an">vendidas</div></div><div><div class="v">${q(pxMedio([a.now]))}</div><div class="an">${a.now.k?'cada una, promedio':'cada una'}</div></div></div>`+
+      (P?`<div class="an">antes ${fmt(P.u)} a ${q(pxMedio([P]))}${solo?' '+pxFlecha(pxPct(a.now.p,P.p)):''}</div>`:'')+
+      `<div class="ch"><div class="q">Vende ${pxPor()}${solo?'':', en total'}</div><div class="v gr">${pxR(a.now.ud)} ${o?pxFlecha(o.du):''}</div>${P?`<div class="an">antes ${pxR(P.ud)}</div>`:''}</div>`+
       ver.map(canal).join('')+(resto?`<div class="an" style="margin-top:9px">y ${fmt(resto)} u en otros packs</div>`:'')+
       (o?`${pxContra(o)}<div class="co">${pxConclu(o,pxStock(a.c),Object.keys(CP).length>1?pxCulpable(CP,C,o):'').replace(solo?' de la suelta':'\u0000','')}</div>`:'')+'</div>';
   }).join('')+'</div>'+stk+`<button class="px-det" id="pxDet">${PX.det?'▴ Ocultar detalle':'▾ Ver detalle'}</button>`;
-  const btn=()=>{ pxBindArts(); $('pxDet').onclick=()=>{ PX.det=!PX.det; drawPrecios(); }; };
+  const btn=()=>{ pxBindArts(); box.querySelectorAll('.px-verpor button').forEach(b=>b.onclick=()=>{ pxVer=b.dataset.v; localStorage.setItem('px_ver',pxVer); drawPrecios(); }); $('pxDet').onclick=()=>{ PX.det=!PX.det; drawPrecios(); }; };
   if(!PX.det){ box.innerHTML=h; btn(); return; }
   // 1) Diferencia entre cuentas
   const [A,B]=act;
@@ -2026,12 +2043,12 @@ function drawPrecios(){
     const gs=pxGrupos(d,a.c,desde,hasta).filter(g=>g.u>=a.now.s*.2).sort((p,q)=>q.p-p.p), dos=gs.length>1&&gs[0].p/gs[gs.length-1].p>=1.08;
     return `<div class="px-card"><div class="px-ct">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div><div class="px-duo">`+
       `<div><div class="px-n">${pxPlata(a.now.p)}</div><div class="px-l">precio promedio${a.now.k?' suelta':''} ${P?pxFlechaP(o.dp):''}</div></div>`+
-      `<div><div class="px-n">${pxUD(a.now.ud)}</div><div class="px-l">u por día ${P?pxFlecha(o.du):''}</div></div></div>`+
-      (P?`<div class="px-foot" style="color:var(--text);font-size:13px">${o.ic} ${pxConclu(o,pxStock(a.c),pxCulpable(pxCanales(a.c,P),pxCanales(a.c,a.now),o))}.</div><div class="px-foot">Los ${L0} días de antes: ${pxPlata(P.p)} y ${pxUD(P.ud)} por día.`+
+      `<div><div class="px-n">${pxR(a.now.ud)}</div><div class="px-l">u ${pxPor()} ${P?pxFlecha(o.du):''}</div></div></div>`+
+      (P?`<div class="px-foot" style="color:var(--text);font-size:13px">${o.ic} ${pxConclu(o,pxStock(a.c),pxCulpable(pxCanales(a.c,P),pxCanales(a.c,a.now),o))}.</div><div class="px-foot">Los ${L0} días de antes: ${pxPlata(P.p)} y ${pxR(P.ud)} ${pxPor()}.`+
         '</div>':'')+
       (dos?`<div class="px-foot">🏷️ El promedio mezcla: ${gs.map(g=>`<b>${fmt(g.u)} u a $${fmt(Math.round(g.p/100)*100)}</b>`).join(' · ')}.</div>`:'')+
       (a.now.k?`<div class="px-foot">📦 De esas ${fmt(a.now.u)} u: <b>${fmt(a.now.s)} sueltas (${Math.round(a.now.s/a.now.u*100)}%)</b> y <b>${fmt(a.now.k)} en packs (${Math.round(a.now.k/a.now.u*100)}%)</b>${P?` (antes ${Math.round(P.k/P.u*100)}%)`:''}. En pack sale ≈ ${pxPlata(a.now.kp)} cada una${P&&P.k?`, antes ≈ ${pxPlata(P.kp)}`:''}.</div><div class="px-mix"><i style="width:${a.now.s/a.now.u*100}%;background:${pxCol(a.c)}"></i><i style="flex:1;background:${pxCol(a.c)};opacity:.35"></i></div>`:'')+
-      (Y?`<div class="px-foot">Hace un año, mismos días: ${pxPlata(Y.p)} y ${pxUD(Y.ud)} por día.</div>`:'')+'</div>';
+      (Y?`<div class="px-foot">Hace un año, mismos días: ${pxPlata(Y.p)} y ${pxR(Y.ud)} ${pxPor()}.</div>`:'')+'</div>';
   }).join('')+'</div>';
   // 3) Dibujo
   const key=desde+hasta; if(PX.granKey!==key){ PX.granKey=key; PX.gran=L<=45?'dia':(L<=200?'sem':'mes'); }
