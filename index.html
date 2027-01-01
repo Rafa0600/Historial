@@ -674,6 +674,20 @@ body.px-solo .hm-plata, body.px-solo #cmpPanel, body.px-solo .p-chart{display:no
 .px-s .v b{font-size:15px;white-space:nowrap;}
 .px-s .an{font-size:12px;color:var(--muted-2);}
 .px-s .co{font-size:14px;line-height:1.35;font-weight:700;margin-top:12px;padding-top:10px;border-top:1px solid var(--border-bright);}
+.px-s .v.gr{font-size:27px;}
+.px-s .ch{margin-top:12px;padding-top:10px;border-top:1px solid var(--border-bright);}
+.px-s .ct{display:flex;justify-content:space-between;gap:6px;font-size:14px;font-weight:700;line-height:1.25;margin-bottom:4px;}
+.px-s .ct .pc{font-family:'Space Mono',monospace;}
+.px-s .ch .px-mix{background:rgba(255,255,255,.08);margin:0 0 6px;}
+.px-s .sd{font-size:13px;margin-top:5px;line-height:1.35;} .px-s .sd b{font-family:'Space Mono',monospace;white-space:nowrap;}
+.px-stk{border:1px solid rgba(255,107,107,.55);border-radius:12px;padding:11px 13px;margin-bottom:10px;font-size:14px;line-height:1.4;background:rgba(255,107,107,.06);}
+.px-stk>div{padding-top:5px;} .px-stk>b{font-size:15px;} .px-stk .pp{color:var(--orange);font-weight:700;} .px-stk .an{font-size:12px;color:var(--muted-2);}
+.px-stk.ok{border-color:rgba(0,230,118,.45);background:rgba(0,230,118,.06);}
+.px-vs{margin-top:12px;padding:9px 10px;border-radius:10px;background:rgba(64,196,255,.1);border:1px solid rgba(64,196,255,.4);font-size:13px;line-height:1.35;}
+.px-vs .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 0 5px;color:#bfe9ff;}
+.px-vs .r b{font-family:'Space Mono',monospace;font-size:14px;white-space:nowrap;}
+.px-vs .t{border-top:1px solid rgba(64,196,255,.3);padding-top:6px;font-weight:700;color:#fff;}
+@media(max-width:600px){ .px-vs .r{display:block;} .px-vs .r b{display:block;} }
 .px-per{font-size:12.5px;color:var(--muted-2);margin:0 0 8px;line-height:1.4;}
 .px-det{width:100%;padding:12px;border-radius:11px;border:1px solid var(--border-bright);background:transparent;color:var(--text);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:4px;}
 @media (prefers-reduced-motion: reduce){ *{animation:none!important;transition:none!important;} }
@@ -1734,12 +1748,13 @@ function pxTramos(d, c, desde, hasta){
   return lim.slice(0,-1).map((a,i)=>pxSuma(d,c,dias[a].d,dias[lim[i+1]-1].d));
 }
 // Compara dos tramos y dice, en criollo, si parece por el precio.
-function pxOpinion(c, a, b){
-  const dp=pxPct(b.p,a.p), du=pxPct(b.ud,a.ud), dr=pxTestigo(c,a,b);
-  if(a.u+b.u<2*PX_MIN_U || a.s<3 || b.s<3 || dp==null || du==null) return {ic:'🤷', t:a.u+b.u>=2*PX_MIN_U?'La mayoría sale en packs: hay muy pocas sueltas para medir el precio':'Muy pocas ventas para saber', dp,du,dr:null};
+// dpReal: cambio de precio ya calculado por forma de venta (sueltas y packs); sin eso se usa solo el precio suelto.
+function pxOpinion(c, a, b, dpReal){
+  const real=dpReal!=null, dp=real?dpReal:pxPct(b.p,a.p), du=pxPct(b.ud,a.ud), dr=pxTestigo(c,a,b);
+  if(a.u+b.u<2*PX_MIN_U || (!real && (a.s<3 || b.s<3)) || dp==null || du==null) return {ic:'🤷', t:a.u+b.u>=2*PX_MIN_U?'La mayoría sale en packs: hay muy pocas sueltas para medir el precio':'Muy pocas ventas para saber', dp,du,dr:null};
   // Si lo suelto es menos del 30%, su precio no explica las ventas: no se opina con eso.
   const pk=Math.max(a.k/a.u,b.k/b.u);
-  if(pk>.7) return {ic:'📦', t:`Se vende${Math.abs(du)<15?' parecido':(du>0?' más':' menos')}, pero la mayoría sale en packs: con las sueltas no alcanza para saber si es por el precio`, dp,du,dr};
+  if(!real && pk>.7) return {ic:'📦', t:`Se vende${Math.abs(du)<15?' parecido':(du>0?' más':' menos')}, pero la mayoría sale en packs: con las sueltas no alcanza para saber si es por el precio`, dp,du,dr};
   const sube=dp>=PX_CAMBIO, baja=dp<=-PX_CAMBIO, mas=du>0?'más':'menos'; let ic,t;
   if(!sube&&!baja && Math.abs(du)<15) return {ic:'➖', t:'El precio y las ventas siguen parejos', dp,du,dr};
   if(dr==null){   // sin testigo: se cuenta lo que pasó, sin echarle la culpa a nada
@@ -1752,7 +1767,7 @@ function pxOpinion(c, a, b){
   if(sube){
     if(rel<=-15){ ic='💲'; t='Parece que la suba de precio frenó las ventas'; }
     else if(rel>=15){ ic='🌡️'; t='Subió el precio y le fue mejor que al resto: el precio no la frenó'; }
-    else { ic='💪'; t='Aguantó la suba: se movió igual que lo que no cambió de precio'; }
+    else { ic='💪'; t='Aguantó la suba: se movió igual que los otros artículos'; }
   }else if(baja){
     if(rel>=15){ ic='💲'; t='Parece que la baja de precio ayudó a vender más'; }
     else if(rel<=-15){ ic='🌡️'; t='Bajó el precio y le fue peor que al resto: el problema parece no ser el precio'; }
@@ -1774,15 +1789,103 @@ function pxGrupos(d, c, desde, hasta){
 }
 // Con más de ~10 meses a la vista las fechas llevan el año (si no, "1 oct–15 may" no se entiende).
 const pxRango=r=>PX.d&&daysBetween(PX.d.desde,PX.d.hasta)>300?fmtDia(r.desde)+' '+r.desde.slice(2,4)+' – '+fmtDia(r.hasta)+' '+r.hasta.slice(2,4):shortRange(r);
+// ── Por dónde se vende: suelta, pack x2, pack x3, conjunto con otro artículo… cada uno con su precio ──
+let PX_PACKS=null;   // sku del pack → componentes (?mode=packs)
+const pxPackMap=()=>PX_PACKS||(PX_PACKS=cachedJSON(MIKRA_STOCK+'/?mode=packs').then(d=>d.packs||{}).catch(()=>{ PX_PACKS=null; return {}; }));
+function pxCanales(c, t){
+  const art=PX.d.art, W=(PX.d.det||{})[pxVk(t)], M={}, by={};
+  if(t.s) M.suelta={k:'suelta',lbl:'Suelta',u:t.s,pu:t.p,n:1};
+  ((W&&W.packs)||[]).forEach(r=>{ if(r.c===c) (by[r.ps]=by[r.ps]||[]).push(r); });
+  Object.entries(by).forEach(([ps,R])=>{
+    const uT=R.reduce((s,r)=>s+r.u,0), val=R.reduce((s,r)=>s+r.val,0), uA=R.reduce((s,r)=>s+(r.n===art&&colorOk(r.col)?r.u:0),0);
+    if(!uA) return;
+    const comps=(PX.d.pm||{})[ps]||[], size=comps.length>1?comps.length:(R.length>1?R.length:Math.max(1,R[0].mn));
+    const otros=[...new Set(R.filter(r=>r.n!==art).map(r=>r.n))].sort();
+    const k=otros.length?'c:'+otros.join('|'):'x'+size;
+    const x=M[k]=M[k]||{k,lbl:otros.length?'Conjunto con '+otros.join(' y '):'Pack x'+size,n:size,u:0,val:0,packs:0,uT:0,conj:!!otros.length};
+    x.u+=uA; x.val+=val; x.uT+=uT; x.packs+=uT/size;
+  });
+  Object.values(M).forEach(x=>{ if(x.val){ x.pu=x.val/x.uT; x.pp=x.val/x.packs; } x.ud=x.u/t.n; });
+  return M;
+}
+// Cuánto cambió el precio de verdad: cada forma de venta contra sí misma, pesada por lo que vende.
+// (El promedio a secas cambia solo porque se vendan más packs, aunque nadie haya tocado un precio.)
+function pxCambioReal(A, B){
+  let w=0,s=0; Object.keys(A).forEach(k=>{ const a=A[k],b=B[k]; if(!b||a.u<3||b.u<3||!a.pu||!b.pu) return; const q=a.u+b.u; w+=q; s+=q*pxPct(b.conj?b.pp:b.pu,a.conj?a.pp:a.pu); });
+  const tot=[A,B].reduce((t,M)=>t+Object.values(M).reduce((x,y)=>x+y.u,0),0);
+  return w&&w/tot>=.5?s/w:null;
+}
+// Si la baja viene de UNA forma de venta que subió de precio (ej.: el pack sigue igual y la suelta se cayó), devuelve su nombre.
+function pxCulpable(A, B, o){
+  if(!o||o.du==null||o.du>-10) return '';
+  const tot=M=>Object.values(M).reduce((s,x)=>s+x.ud,0), baja=tot(A)-tot(B); if(baja<=0) return '';
+  const r=Object.keys(A).map(k=>{ const a=A[k], b=B[k]; if(!b||a.u<PX_MIN_U||b.u<3) return null;
+    const dp=a.conj?pxPct(b.pp,a.pp):pxPct(b.pu,a.pu), du=pxPct(b.ud,a.ud), dr=o.dr==null||o.dr<=-95?0:o.dr;
+    return dp>=PX_CAMBIO && ((1+du/100)/(1+dr/100)-1)*100<=-15 && (a.ud-b.ud)/baja>=.5 ? {k,lbl:a.lbl,d:a.ud-b.ud} : null; }).filter(Boolean).sort((p,q)=>q.d-p.d)[0];
+  return r?(r.k==='suelta'?'de la suelta':r.k[0]==='x'?'del '+r.lbl.toLowerCase():'del '+r.lbl[0].toLowerCase()+r.lbl.slice(1)):'';
+}
+// ── Falta de stock: lo que más sale contra el stock de HOY (el stock es uno solo para todas las cuentas) ──
+function pxStock(c){   // c = una cuenta, o null = todas las que se están mirando
+  if(!STOCK_PRODUCTS.length) return null;
+  const {det,act,art}=PX.d, now=act[0]&&act[0].now, prev=act[0]&&act[0].prev; if(!now||!det) return null;
+  const cs=c?[c]:act.map(a=>a.c), V={};
+  const get=(col,t)=>V[col+'|'+t]=V[col+'|'+t]||{col,t,a:0,b:0,s:0,cam:0};
+  const suma=(w,f,n)=>((w&&det[pxVk(w)]||{}).vars||[]).forEach(r=>{ if(cs.includes(r.c)&&colorOk(r.col)) get(r.col,r.t)[f]+=r.u/n; });
+  if(prev) suma(prev,'a',prev.n); suma(now,'b',now.n);
+  STOCK_PRODUCTS.forEach(p=>{ if(p.titulo===art&&colorOk(p.color)) get(p.color,p.talle).s+=Math.max(0,p.stock||0); });
+  EN_CAMINO.forEach(r=>{ if(r.titulo===art&&colorOk(r.color)) get(r.color,r.talle).cam+=r.u; });
+  const L=Object.values(V), T=L.reduce((s,x)=>s+Math.max(x.a,x.b),0); if(!T) return null;
+  const A=L.reduce((s,x)=>s+x.a,0), B=L.reduce((s,x)=>s+x.b,0);
+  // ¿Cuánto de la baja viene de colores/talles que hoy están sin stock (menos de 2 días de venta)?
+  // Solo lo que bajaron DE MÁS que los que sí tienen stock (si todo baja parejo, no es el stock).
+  const sin=L.filter(x=>x.s<Math.max(x.a,x.b)*2), sa=sin.reduce((s,x)=>s+x.a,0), sb=sin.reduce((s,x)=>s+x.b,0);
+  const g=A-sa>0?Math.min(1,(B-sb)/(A-sa)):1, perd=sa*g-sb;
+  return {L,T,parte:A>B?Math.max(0,perd)/(A-B):0};
+}
+function pxStockHTML(){
+  const S=pxStock(null); if(!S) return '';
+  const junta=f=>{ const m={}; S.L.forEach(x=>{ const k=x[f]; if(!k) return; const y=m[k]=m[k]||{k,a:0,b:0,s:0,cam:0,v:[]}; y.a+=x.a; y.b+=x.b; y.s+=x.s; y.cam+=x.cam; y.v.push(x); });
+    return Object.values(m).map(y=>({...y,r:Math.max(y.a,y.b)})).sort((p,q)=>q.r-p.r); };
+  const dias=x=>x.s/Math.max(x.a,x.b,.01), poco=x=>dias(x)<7, D=S.L.length;
+  const cuanto=x=>x.s<=0?'<b class="dn">no hay stock</b>':`<b class="dn">${x.s===1?'queda 1':'quedan '+fmt(x.s)}</b> (para ${dias(x)<1.5?'1 día':Math.round(dias(x))+' días'})`;
+  const viene=x=>x.cam?` · <span class="pp">vienen ${fmt(x.cam)}</span>`:'';
+  const puesto=i=>i===0?'es el que más sale':i<3?'de los que más salen':'';
+  const cols=junta('col'), tals=junta('t').sort((p,q)=>q.r-p.r), out=[], malCol=new Set();
+  cols.forEach((x,i)=>{ if(x.r/S.T>=.03&&poco(x)){ malCol.add(x.k); out.push({r:x.r,h:`<b>${esc(x.k)}</b>: ${puesto(i)?puesto(i)+' y ':''}${cuanto(x)}${viene(x)}`}); } });
+  const malTal=new Set();
+  tals.forEach((x,i)=>{ if(x.r/S.T>=.06&&poco(x)){ malTal.add(x.k); out.push({r:x.r,h:`<b>Talle ${esc(x.k)}</b>: ${puesto(i)?puesto(i)+' y ':''}${cuanto(x)}${viene(x)}`}); } });
+  // Colores que tienen stock en general, pero les falta justo algún talle que sale.
+  cols.forEach(x=>{ if(malCol.has(x.k)||x.r/S.T<.06) return; const f=x.v.filter(v=>!malTal.has(v.t)&&Math.max(v.a,v.b)/x.r>=.1&&v.s<Math.max(v.a,v.b)*3).sort((p,q)=>talleOrder(p.t)-talleOrder(q.t));
+    if(f.length){ const cam=f.reduce((s,v)=>s+v.cam,0); out.push({r:f.reduce((s,v)=>s+Math.max(v.a,v.b),0),h:`<b>${esc(x.k)}</b>: falta${f.length>1?'n los talles':' el talle'} <b class="dn">${f.map(v=>esc(v.t)).join(', ')}</b>${viene({cam})}`}); } });
+  if(!out.length) return '<div class="px-stk ok"><b>📦 Stock</b><div>Hay stock de los colores y talles que más salen.</div></div>';
+  out.sort((p,q)=>q.r-p.r);
+  return `<div class="px-stk"><b>📦 Revisar stock</b>${out.slice(0,6).map(x=>`<div>${x.h}</div>`).join('')}${out.length>6?`<div class="an">y ${out.length-6} más con poco stock</div>`:''}</div>`;
+}
+// Contra qué se compara: este artículo al lado de los otros de la cuenta que NO cambiaron de precio (pedido del usuario: que se vea).
+function pxContra(o){
+  if(!o||o.dr==null||o.du==null) return '';
+  const {du,dr}=o, rel=((1+du/100)/(1+dr/100)-1)*100, mucho=Math.abs(rel)>=35?'mucho ':'';
+  const t=Math.abs(rel)<15?'Se movió parecido a los otros.':
+    rel<0?(du<0?(dr<-5?`Bajó ${mucho}más que los otros.`:dr>5?'Bajó, y los otros subieron.':'Bajó, y los otros casi no.'):'Subió menos que los otros.')
+         :(du>0?(dr>5?`Subió ${mucho}más que los otros.`:dr<-5?'Subió, y los otros bajaron.':'Subió, y los otros casi no.'):'Bajó menos que los otros.');
+  return `<div class="px-vs"><div class="r"><span>Este artículo</span>${pxFlecha(du)}</div><div class="r"><span>Los otros artículos de la cuenta, que no cambiaron de precio</span>${pxFlecha(dr)}</div><div class="t">${t}</div></div>`;
+}
 // La conclusión en pocas palabras (k = ícono que devolvió pxOpinion).
-function pxConclu(o){
+function pxConclu(o, st, culpa){
   const sube=o.dp>=PX_CAMBIO, baja=o.dp<=-PX_CAMBIO, mas=o.du>0;
-  return {'💲':sube?'Vende menos porque subió el precio (parece)':'Vende más porque bajó el precio (parece)',
+  const falta=o.du<=-15?(st?st.parte:0):0;
+  // En total no le fue peor que a los otros: lo que se cayó es solo esa forma de venta.
+  if(culpa && o.rel!=null && o.rel>-15) return `Lo que bajó es la venta ${culpa}, al parecer por el precio`+(falta>=.2?'. También falta stock de algunos':'');
+  const precio=culpa||(o.ic==='💲'&&sube);
+  if(falta>=.5) return precio?`Al parecer bajó la venta por el precio${culpa?' '+culpa:''} y por falta de stock`:'Al parecer bajó la venta por falta de stock';
+  if(culpa) return `Al parecer bajó la venta por el precio ${culpa}`+(falta>=.2?'. También falta stock de algunos':'');
+  const t={'💲':sube?'Al parecer bajó la venta por el precio':'Al parecer subió la venta porque bajó el precio',
     '🌡️':sube?'Subió el precio y eso no la frenó':baja?'Bajar el precio no alcanzó: es por otra cosa':`Vende ${mas?'más':'menos'}, pero no es por el precio`,
-    '💪':mas?'Aguantó la suba de precio':'Vende menos, pero no por el precio: el resto de la cuenta también bajó',
+    '💪':mas?'Aguantó la suba de precio':Math.abs(o.du)<15?'Aguantó la suba de precio':'Bajó la venta, pero no por el precio: los otros artículos también bajaron',
     '😐':'Bajar el precio no cambió mucho','➖':'Todo sigue parejo',
     '📦':'No se sabe si es por el precio: la mayoría sale en packs',
     '🤷':'Muy pocas ventas para saber','❔':'No se sabe si es por el precio'}[o.ic]||'';
+  return t+(falta>=.2?'. También falta stock de algunos':'');
 }
 async function renderPrecios(my){
   document.body.classList.toggle('px-solo', state.metric==='precio' && state.articulos.length>0);
@@ -1808,9 +1911,13 @@ async function renderPrecios(my){
       prev:L0?pxSuma(d,c,addDays(desde,-L0),addDays(desde,-1)):null,
       yr:y?pxSuma(y,c,addDays(desde,-364),addDays(hasta,-364)):null}));
     const vs=[...new Set(act.filter(a=>a.now.u).flatMap(a=>[a.now,...(a.prev?[a.prev]:[]),...(a.tr.length>1?a.tr:[])].map(pxVk)))].sort();
-    const V=vs.length>1?(await cachedJSON(WORKER_URL+'/precios/ventanas?v='+vs.join(','))).ventanas:{};
+    const wd=[act[0].now,...(act[0].prev?[act[0].prev]:[])].map(pxVk);
+    const [V,det,pm]=await Promise.all([
+      vs.length>1?cachedJSON(WORKER_URL+'/precios/ventanas?v='+vs.join(',')).then(r=>r.ventanas):{},
+      cachedJSON(WORKER_URL+'/precios/detalle?articulo='+encodeURIComponent(art)+'&v='+wd.join(',')).then(r=>r.ventanas),
+      pxPackMap()]);
     if(my!==_seq) return;
-    PX.d={d,desde,hasta,L0,art,act,V}; drawPrecios();
+    PX.d={d,desde,hasta,L0,art,act,V,det,pm}; drawPrecios();
   }catch(e){
     if(my!==_seq) return;
     box.innerHTML='<div class="px-empty">No se pudieron cargar los precios<br><button class="err-btn" id="pxRetry">↻ reintentar</button></div>';
@@ -1823,20 +1930,30 @@ function drawPrecios(){
   if(state.articulos.length>1) h+='<div class="px-arts">'+state.articulos.map(a=>`<button class="chip${a===art?' active':''}" data-a="${encodeURIComponent(a)}">${esc(a)}</button>`).join('')+'</div>';
   const con=act.filter(a=>a.now.u>0);
   if(!con.length){ box.innerHTML=h+'<div class="px-empty">No hay ventas de este artículo en estos días.'+(d.ult?`<br>Las ventas están cargadas hasta el ${fmtDia(d.ult)}.`:'')+'</div>'; pxBindArts(); return; }
+  const stk=pxStockHTML(), faltaAlgo=stk&&!stk.includes('px-stk ok');   // la conclusión habla de stock solo si abajo se ve qué falta
   // 0) Lo simple: las cuentas una al lado de la otra, cada dato con su ▲ verde / ▼ rojo, y una conclusión corta.
   // El borde es verde si vende más y rojo si vende menos. Todo lo demás queda detrás de "Ver detalle".
   if(L0) h+=`<div class="px-per">${pxRango({desde,hasta})}, comparado con ${pxRango({desde:addDays(desde,-L0),hasta:addDays(desde,-1)})}</div>`;
   h+='<div class="px-par">'+act.map(a=>{
     const cab=x=>`<div class="px-s ${x}"><div class="cta">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div>`;
     if(!a.now.u) return cab('')+'<div class="co">No vendió en estos días.</div></div>';
-    const P=a.prev&&a.prev.u?a.prev:null, o=P?pxOpinion(a.c,P,a.now):null, pk=Math.round(a.now.k/a.now.u*100);
+    const P=a.prev&&a.prev.u?a.prev:null, C=pxCanales(a.c,a.now), CP=P?pxCanales(a.c,P):{};
+    const o=P?pxOpinion(a.c,P,a.now,a.now.k||P.k?pxCambioReal(CP,C):null):null, uP=P?P.u:0;
     const q=v=>v?'$'+fmt(Math.round(v/100)*100):'—';
+    const todos=[...new Set([...Object.keys(C),...Object.keys(CP)])].map(k=>({k,x:C[k],y:CP[k]}));
+    const ver=todos.filter(t=>(t.x&&t.x.u/a.now.u>=.08)||(t.y&&t.y.u/uP>=.15)).sort((p,r)=>(r.x?r.x.u:0)-(p.x?p.x.u:0)), resto=todos.filter(t=>!ver.includes(t)).reduce((n,t)=>n+(t.x?t.x.u:0),0);
+    const solo=ver.length===1&&ver[0].k==='suelta';
+    // Una forma de venta (suelta, pack x3…): precio, cuánto se lleva del total y cuánto sale por día.
+    const canal=({x,y},i)=>{ const z=x||y, pr=t=>t?(t.conj?t.pp:t.pu):0;
+      return `<div class="ch"><div class="ct"><span>${esc(z.lbl)}</span>${solo?'':`<span class="pc">${x?Math.round(x.u/a.now.u*100):0}%</span>`}</div>`+
+        (solo?'':`<div class="px-mix"><i style="width:${x?x.u/a.now.u*100:0}%;background:${pxCol(a.c)}"></i></div>`)+
+        (x?`<div class="v">${q(pr(x))} ${y&&y.u>=3&&x.u>=3?pxFlecha(pxPct(pr(x),pr(y))):''}</div><div class="an">${z.k==='suelta'?'cada una':z.conj?'el conjunto':`cada una · el pack ${q(x.pp)}`}${y?` · antes ${q(pr(y))}`:''}</div>`:'<div class="an">ahora no vendió</div>')+
+        (solo?'':`<div class="sd"><b>${pxUD(x?x.ud:0)}</b> por día ${y&&x&&x.u+y.u>=10?pxFlecha(pxPct(x.ud,y.ud)):''}${y?` <span class="an">antes ${pxUD(y.ud)}</span>`:''}</div>`)+'</div>'; };
     return cab(o&&o.du!=null&&Math.abs(o.du)>=5?(o.du>0?'sube':'baja'):'')+
-      `<div class="q">Precio${pk>=1?' suelta':''}</div><div class="v">${q(a.now.p)} ${o&&P.p&&a.now.p?pxFlecha(o.dp):''}</div>${P&&P.p?`<div class="an">antes ${q(P.p)}</div>`:''}`+
-      `<div class="q">Vende por día</div><div class="v">${pxUD(a.now.ud)} ${o?pxFlecha(o.du):''}</div>${P?`<div class="an">antes ${pxUD(P.ud)}</div>`:''}`+
-      `<div class="q">Total: ${fmt(a.now.u)} u${pk>=1?` · ${pk}% en packs`:''}</div>`+
-      (o?`<div class="co">${pxConclu(o)}</div>`:'')+'</div>';
-  }).join('')+`</div><button class="px-det" id="pxDet">${PX.det?'▴ Ocultar detalle':'▾ Ver detalle'}</button>`;
+      `<div class="q">Vende por día${solo||!a.now.k?'':' (todo)'}</div><div class="v gr">${pxUD(a.now.ud)} ${o?pxFlecha(o.du):''}</div>${P?`<div class="an">antes ${pxUD(P.ud)} · total ${fmt(a.now.u)} u</div>`:`<div class="an">total ${fmt(a.now.u)} u</div>`}`+
+      ver.map(canal).join('')+(resto?`<div class="an" style="margin-top:9px">y ${fmt(resto)} u en otros packs</div>`:'')+
+      (o?`${pxContra(o)}<div class="co">${pxConclu(o,faltaAlgo?pxStock(a.c):null,Object.keys(CP).length>1?pxCulpable(CP,C,o):'').replace(solo?' de la suelta':'\u0000','')}</div>`:'')+'</div>';
+  }).join('')+'</div>'+stk+`<button class="px-det" id="pxDet">${PX.det?'▴ Ocultar detalle':'▾ Ver detalle'}</button>`;
   const btn=()=>{ pxBindArts(); $('pxDet').onclick=()=>{ PX.det=!PX.det; drawPrecios(); }; };
   if(!PX.det){ box.innerHTML=h; btn(); return; }
   // 1) Diferencia entre cuentas
@@ -1851,14 +1968,14 @@ function drawPrecios(){
   // 2) Una tarjeta por cuenta
   h+='<div class="px-cards">'+act.map(a=>{
     if(!a.now.u) return `<div class="px-card"><div class="px-ct">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div><div class="px-foot">No vendió en estos días.</div></div>`;
-    const P=a.prev&&a.prev.u?a.prev:null, o=P?pxOpinion(a.c,P,a.now):null, Y=a.yr&&a.yr.u>=5?a.yr:null;
+    const P=a.prev&&a.prev.u?a.prev:null, o=P?pxOpinion(a.c,P,a.now,a.now.k||P.k?pxCambioReal(pxCanales(a.c,P),pxCanales(a.c,a.now)):null):null, Y=a.yr&&a.yr.u>=5?a.yr:null;
     // Dos precios bien distintos a la vez (dos publicaciones): el promedio solo no lo muestra.
     const gs=pxGrupos(d,a.c,desde,hasta).filter(g=>g.u>=a.now.s*.2).sort((p,q)=>q.p-p.p), dos=gs.length>1&&gs[0].p/gs[gs.length-1].p>=1.08;
     return `<div class="px-card"><div class="px-ct">${pxDot(a.c)}${esc(cuentaLabel(a.c))}</div><div class="px-duo">`+
       `<div><div class="px-n">${pxPlata(a.now.p)}</div><div class="px-l">precio promedio${a.now.k?' suelta':''} ${P?pxFlechaP(o.dp):''}</div></div>`+
       `<div><div class="px-n">${pxUD(a.now.ud)}</div><div class="px-l">u por día ${P?pxFlecha(o.du):''}</div></div></div>`+
-      (P?`<div class="px-foot" style="color:var(--text);font-size:13px">${o.ic} ${o.t}.</div><div class="px-foot">Los ${L0} días de antes: ${pxPlata(P.p)} y ${pxUD(P.ud)} por día.`+
-        (o.dr!=null?` Lo que no cambió de precio en la cuenta: ${pxFlecha(o.dr)}`:'')+'</div>':'')+
+      (P?`<div class="px-foot" style="color:var(--text);font-size:13px">${o.ic} ${pxConclu(o,faltaAlgo?pxStock(a.c):null,pxCulpable(pxCanales(a.c,P),pxCanales(a.c,a.now),o))}.</div><div class="px-foot">Los ${L0} días de antes: ${pxPlata(P.p)} y ${pxUD(P.ud)} por día.`+
+        '</div>':'')+
       (dos?`<div class="px-foot">🏷️ El promedio mezcla: ${gs.map(g=>`<b>${fmt(g.u)} u a $${fmt(Math.round(g.p/100)*100)}</b>`).join(' · ')}.</div>`:'')+
       (a.now.k?`<div class="px-foot">📦 De esas ${fmt(a.now.u)} u: <b>${fmt(a.now.s)} sueltas (${Math.round(a.now.s/a.now.u*100)}%)</b> y <b>${fmt(a.now.k)} en packs (${Math.round(a.now.k/a.now.u*100)}%)</b>${P?` (antes ${Math.round(P.k/P.u*100)}%)`:''}. En pack sale ≈ ${pxPlata(a.now.kp)} cada una${P&&P.k?`, antes ≈ ${pxPlata(P.kp)}`:''}.</div><div class="px-mix"><i style="width:${a.now.s/a.now.u*100}%;background:${pxCol(a.c)}"></i><i style="flex:1;background:${pxCol(a.c)};opacity:.35"></i></div>`:'')+
       (Y?`<div class="px-foot">Hace un año, mismos días: ${pxPlata(Y.p)} y ${pxUD(Y.ud)} por día.</div>`:'')+'</div>';
@@ -1886,10 +2003,10 @@ function drawPrecios(){
     if(T.length<2) return s+`<div class="px-foot">En estos días el precio promedio casi no cambió (${pxPlata(a.now.p)}). Para ver cambios más viejos, elegí un período más largo.</div>`;
     return s+T.slice(ini).map((t,i)=>{ const p=T[ini+i-1], o=p?pxOpinion(a.c,p,t):null;
       return `<div class="px-tr" style="--c:${pxCol(a.c)}"><div class="r1"><span>${pxRango(t)}</span><span><b>${pxPlata(t.p)}</b> ${o?pxFlechaP(o.dp):''}</span><span><b>${pxUD(t.ud)}</b> por día ${o?pxFlecha(o.du):''}</span></div>`+
-        (o?`<div class="v">${o.ic} ${o.t}${o.dr!=null&&o.ic!=='🤷'?` · lo que no cambió de precio ${pxFlecha(o.dr)}`:''}</div>`:'')+'</div>'; }).join('');
+        (o?`<div class="v">${o.ic} ${o.t}${o.dr!=null&&o.ic!=='🤷'?` · los otros artículos, sin cambiar de precio: ${pxFlecha(o.dr)}`:''}</div>`:'')+'</div>'; }).join('');
   }).join('');
   const pk=d.filas.reduce((s,f)=>s+(f.k&&cs.includes(f.c)&&f.d>=desde&&f.d<=hasta?f.u:0),0);
-  h+=`<div class="px-note">El precio es lo que se cobró de verdad por cada unidad, con la promo ya descontada. Para saber si es por el precio, se compara con los artículos de la misma cuenta que siguieron al mismo precio: si esos también bajaron, es la temporada. No sabe si te quedaste sin stock.`+
+  h+=`<div class="px-note">El precio es lo que se cobró de verdad por cada unidad, con la promo ya descontada. Para saber si es por el precio, se compara con los otros artículos de la misma cuenta que siguieron al mismo precio: si esos también bajaron, es que hay menos ventas en general. El stock es el de hoy: no sabe si faltó antes y ya se repuso.`+
     (pk?' Las unidades cuentan todo, sueltas y en packs. El precio promedio sale solo de las sueltas, porque en un pack la plata se reparte entre las prendas.':'')+'</div>';
   box.innerHTML=h; btn();
   $('pxGran').querySelectorAll('.cm').forEach(b=>b.onclick=()=>{ PX.gran=b.dataset.g; $('pxGran').querySelectorAll('.cm').forEach(c=>c.classList.toggle('active',c===b)); pxGraf(cs); });
@@ -2510,7 +2627,7 @@ async function init(){
     if(m.cuentas&&m.cuentas.length&&m.cuentas.join()!==CUENTAS.join()){ RAW_CUENTAS=m.cuentas; buildAccChips(m.cuentas); }
   }).catch(()=>{ $('metaLine').textContent='error de conexión'; });
   // Cuando llega el stock/fotos se vuelve a dibujar con lo que ya hay (sin volver a pedir ventas).
-  Promise.all([loadSelectorData(), loadEnCamino()]).then(()=>{ renderSelChips(); renderAll(); });
+  Promise.all([loadSelectorData(), loadEnCamino()]).then(()=>{ renderSelChips(); renderAll(); if(state.metric==='precio'&&PX.d&&$('pxDet')) drawPrecios(); });
 }
 init();
 </script>
